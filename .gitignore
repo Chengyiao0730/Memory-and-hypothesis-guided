@@ -15,3 +15,7 @@ runs/
 logs/
 *.tar.gz
 *.zip
+
+.ruff_cache/
+reports/
+results-rebuilt/

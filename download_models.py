@@ -1,15 +1,31 @@
-"""Download only the two pinned EBase checkpoints. TASK=peptide, drd2 or all."""
+"""Opt-in download. No network access during training."""
+
 import os
-import runpy
-from launcher import absolute, defaults, modules
+from engine.ebase_config import MODELS, model_folder
+from engine.files import verify
+
+
+def main():
+    from huggingface_hub import hf_hub_download
+
+    task = os.getenv("TASK", "all").lower()
+    if task != "all" and task not in MODELS:
+        raise SystemExit("Set TASK=peptide, drd2 or all.")
+    for name in MODELS if task == "all" else [task]:
+        spec = MODELS[name]
+        target = model_folder(name, use_override=task != "all")
+        print("Preparing", name, spec["repo"], target, flush=True)
+        for file in spec["files"]:
+            if not (target / file).is_file():
+                hf_hub_download(
+                    repo_id=spec["repo"],
+                    filename=file,
+                    revision=spec["revision"],
+                    local_dir=str(target),
+                )
+        verify(name, target)
+        print("Verified", name, flush=True)
+
 
 if __name__ == "__main__":
-    task = os.getenv("TASK", "all").lower()
-    if task not in {"all", "peptide", "drd2"}:
-        raise SystemExit("Set TASK=peptide, drd2 or all.")
-    folder = os.getenv("EBASE_MODEL_DIR") or defaults()["EBASE_MODEL_DIR"]
-    os.environ.pop("MODEL_DIR", None)
-    if folder and task != "all":
-        os.environ["MODEL_DIR"] = str(absolute(folder))
-    with modules("ebase") as directory:
-        runpy.run_path(str(directory / "download_models.py"), run_name="__main__")
+    main()

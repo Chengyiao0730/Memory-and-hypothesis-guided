@@ -2,9 +2,9 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-GnmiCode runs seven optimization benchmarks through one Python entry point. The Actor proposes candidates, the Critic scores them, and the full method (E3) uses past observations and a Planner to propose and test hypotheses.
+All seven benchmarks share [run.py](run.py) and [config.py](config.py). Choose a benchmark with `TASK` and a method with `EXPERIMENT`. The Actor proposes candidates, the Critic scores them, and the full method (E3) uses past observations and a Planner to propose and test hypotheses.
 
-[Quick start](#quick-start) · [Experiments](#experiments) · [Models](#models) · [Training](#training) · [Results](#results)
+[Quick start](#quick-start) · [Experiment data](#experiment-data) · [Experiments](#experiments) · [Models](#models) · [Training](#training) · [Results](#results)
 
 ## Quick start
 
@@ -44,13 +44,35 @@ Edit [config.py](config.py) for persistent settings. Environment variables overr
 | `PRESET=pilot` | Short run with the actual model and seed 0. |
 | `PRESET=paper` | Full task budget with seeds 0–19 by default. |
 
+## Experiment data
+
+The [results directory](results/README.md) contains numerical records exported from the server archive `A-Result`. Each group includes seeds 0–19. The archive contains 12 online groups with 24,000 rounds and four offline Actor evaluations with 20,480 draws. The offline evaluations reuse trained checkpoints.
+
+| Task | Online groups | Offline groups |
+|---|---|---|
+| Catechol | B1 E0–E4 and B2 E0, E3, E4 | E13 E0–E3 |
+| Peptide and DRD2 | E0 and E3 for each task | — |
+
+For the online results, start with [initial scores](results/initial.csv) and [rounds](results/trajectory.csv). Join on `run` and `seed`, then sort by `step`. [Per-seed metrics](results/per_seed.csv) and the [online summary](results/summary.csv) use equal seed weights. Each `*_sd` column reports the sample standard deviation across 20 seeds. The offline data include [individual draws](results/actor_samples.csv), [per-seed metrics](results/actor_per_seed.csv) and an [Actor summary](results/actor_summary.csv).
+
+**Check the run labels before comparing models.** The archive names are preserved. `B2_cat_E4` records a Qwen 2 model path. All 20 checkpoint hashes for `cat_E13_E2` match `B2_cat_E4` and none match `B1_cat_E2`. See the [checkpoint audit](results/checkpoints.csv) and [manifest](results/manifest.json). The plots mark these groups with an asterisk.
+
+From the repository root, verify the CSVs and recompute the summaries with Python’s standard library. The second command uses NumPy and Matplotlib to regenerate figures under `reports/archive/`. Both work offline without training, model weights or a Planner.
+
+```bash
+python tools/export_results.py --verify results
+python plot_results.py
+```
+
+The [export instructions](results/README.md#reproduce-and-verify) also cover rebuilding the CSVs from a copy of `A-Result`. The archive contains no EBase, HPLC, Suzuki, XGBoost or SVM runs. The release includes scores and diagnostic flags. It omits candidate identities, prompts, credentials and checkpoint files. Use `data/` for benchmark inputs and `runs/` for new runs and resumable checkpoints.
+
 ## Experiments
 
-The table shows the `paper` budget **per seed** with the default `BACKEND=auto`. Online evaluations count only new observations after initialization. E13 evaluates a saved checkpoint separately.
+The table shows the `paper` budget **per seed**. Online evaluations count only new observations after initialization. E13 evaluates a saved checkpoint separately.
 
 | `TASK` | Benchmark | `EXPERIMENT` | Initial observations | Online evaluations |
 |---|---|---|---:|---:|
-| `catechol` | Reaction conditions | E0–E4, E13 | 10 | 100 |
+| `catechol` | Reaction conditions | E0–E9, E13 | 10 | 100 |
 | `peptide` | Peptide-AMP | E0–E9, EBase | 10 | 100 |
 | `drd2` | SMILES-DRD2 | E0–E9, EBase | 10 | 100 |
 | `hplc` | Chromatography conditions | E0–E3 | 10 | 50 |
@@ -59,6 +81,8 @@ The table shows the `paper` budget **per seed** with the default `BACKEND=auto`.
 | `svm` | HPO-B 5891/9889 | E0–E3 | 5 | 100 |
 
 HPLC and Suzuki sample initial observations without replacement from records at or below the median score. XGBoost and SVM use the five official HPO-B starting sets. Each set contains five configurations and is assigned by `seed % 5`. Paired analyses group the 20 trajectories by starting set. The repository includes the evaluation tables for both classifiers.
+
+On the four tabular tasks, E0 and E3 share task-specific candidate coverage and within-pool scoring. E3 also guides the neighborhood search. E1 and E2 use the basic sampling and selection policies. Account for this difference when interpreting comparisons. On DRD2, `IPO_GUARD`, `UCB_TOP` and `STRUCT_PRIORITY` each default to 1.
 
 ### Experiment IDs
 
@@ -122,7 +146,7 @@ TASK=hplc EXPERIMENT=E3 PRESET=paper SEEDS=0 RUN_NAME=hplc_local_s0 python run.p
 
 ### EBase checkpoints
 
-The downloader uses the revisions and SHA256 checksums in [models.json](backends/ebase/models.json). Use `TASK=all` for both models, or `TASK=peptide` or `TASK=drd2` for one. Set `EBASE_MODEL_DIR` to override the directory for a single model.
+The downloader uses the revisions and SHA256 checksums in [ebase.json](models/ebase.json). Use `TASK=all` for both models, or `TASK=peptide` or `TASK=drd2` for one. Set `EBASE_MODEL_DIR` to override the directory for a single model.
 
 ```bash
 TASK=all python download_models.py
@@ -223,7 +247,7 @@ python merge_shards.py cat_B1_pair \
 Use the commands below independently, replacing input directories with your completed runs. The first compares Catechol backbones, the second compares EBase with Qwen, and the third summarizes the four tabular tasks.
 
 ```bash
-python backends/core/compare_cat.py reports/cat_bases B1=runs/cat_B1_pair B2=runs/cat_B2_pair
+python compare_cat.py reports/cat_bases B1=runs/cat_B1_pair B2=runs/cat_B2_pair
 python compare.py pep_three runs/pep_EBase_all runs/pep_E0_all runs/pep_E3_all
 python transfer_report.py reports/four runs/hplc_all runs/suzuki_all runs/svm_all runs/xgboost_all
 ```
@@ -262,7 +286,5 @@ Run the offline tests from a fresh shell with the environment activated and no e
 
 ```bash
 python -m unittest discover -s tests -v
-for suite in backends/*/tests; do
-  (cd "${suite%/tests}" && python -m unittest discover -s tests -v) || break
-done
+python tools/export_results.py --verify results
 ```

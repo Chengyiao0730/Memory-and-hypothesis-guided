@@ -2,9 +2,9 @@
 
 [English](README.md) · **简体中文**
 
-GnmiCode 用同一个 Python 入口运行七个优化基准。Actor 生成候选，Critic 预测得分。完整方法（E3）还会利用已有实验记录，由 Planner 提出假设，并在后续轮次中验证。
+七个优化任务共用 [run.py](run.py) 和 [config.py](config.py)。用 `TASK` 选择任务，用 `EXPERIMENT` 选择实验。Actor 生成候选，Critic 预测得分。完整方法（E3）还会利用已有实验记录，由 Planner 提出假设，并在后续轮次中验证。
 
-[快速开始](#快速开始) · [实验设置](#实验设置) · [模型配置](#模型配置) · [训练与评估](#训练与评估) · [结果与绘图](#结果与绘图)
+[快速开始](#快速开始) · [实验原始数据](#实验原始数据) · [实验设置](#实验设置) · [模型配置](#模型配置) · [训练与评估](#训练与评估) · [结果与绘图](#结果与绘图)
 
 ## 快速开始
 
@@ -44,13 +44,35 @@ ls runs/demo/summary.csv runs/demo/figures/four_metrics.png
 | `PRESET=pilot` | 使用正式模型和种子 0 进行短程试跑。 |
 | `PRESET=paper` | 使用正式评估预算，默认运行种子 0–19。 |
 
+## 实验原始数据
+
+[results 目录](results/README.md)收录了从服务器 `A-Result` 导出的数值记录。每组覆盖种子 0–19。12 组在线实验共 24,000 轮，另有 4 组 E13 离线评估，共 20,480 条采样记录。离线评估复用训练检查点。
+
+| 任务 | 在线实验 | 离线评估 |
+|---|---|---|
+| Catechol | B1 的 E0–E4，B2 的 E0、E3、E4 | E13 的 E0–E3 |
+| Peptide、DRD2 | 每个任务各有 E0 和 E3 | — |
+
+复核在线结果时，用 `run` 和 `seed` 关联[冷启动得分](results/initial.csv)与[逐轮轨迹](results/trajectory.csv)，再按 `step` 排序。[各种子指标](results/per_seed.csv)按种子等权汇总到[在线汇总表](results/summary.csv)，`*_sd` 表示 20 个种子之间的样本标准差。E13 提供[逐次采样](results/actor_samples.csv)、[各种子指标](results/actor_per_seed.csv)和[离线汇总表](results/actor_summary.csv)。
+
+**比较基座或训练方法前，请先核对两组来源。** 导出保留了存档目录名。`B2_cat_E4` 的运行协议记录了 Qwen 2 系列模型路径。`cat_E13_E2` 的 20 个检查点哈希全部匹配 `B2_cat_E4`，与 `B1_cat_E2` 匹配的有 0 个。详见[检查点对照表](results/checkpoints.csv)和[文件清单](results/manifest.json)。重绘的图中用星号标注了这两组记录。
+
+在仓库根目录执行以下命令。第一条仅用 Python 标准库校验文件并复算汇总值，第二条使用 NumPy 和 Matplotlib 将图片重绘到 `reports/archive/`。两条命令均可离线运行，无需训练、模型权重或 Planner。
+
+```bash
+python tools/export_results.py --verify results
+python plot_results.py
+```
+
+持有 `A-Result` 原目录时，可按[导出说明](results/README.md#reproduce-and-verify)重新生成 CSV。该目录未包含 EBase、HPLC、Suzuki、XGBoost 或 SVM 的运行结果。仓库发布的数值数据保留得分和诊断标记，省略候选内容、提示词、凭据及模型检查点。基准输入存放在 `data/`，新实验的输出和断点默认写入 `runs/`。
+
 ## 实验设置
 
-下表列出默认 `BACKEND=auto` 下**每个种子**的正式预算。新增评估次数不含冷启动观测。E13 单独对保存的检查点做离线评估。
+下表列出 `PRESET=paper` 下**每个种子**的正式预算。新增评估次数不含冷启动观测。E13 单独对保存的检查点做离线评估。
 
 | `TASK` | 基准任务 | `EXPERIMENT` | 初始观测 | 新增评估 |
 |---|---|---|---:|---:|
-| `catechol` | 反应条件优化 | E0–E4、E13 | 10 | 100 |
+| `catechol` | 反应条件优化 | E0–E9、E13 | 10 | 100 |
 | `peptide` | Peptide-AMP | E0–E9、EBase | 10 | 100 |
 | `drd2` | SMILES-DRD2 | E0–E9、EBase | 10 | 100 |
 | `hplc` | 色谱条件优化 | E0–E3 | 10 | 50 |
@@ -59,6 +81,8 @@ ls runs/demo/summary.csv runs/demo/figures/four_metrics.png
 | `svm` | HPO-B 5891/9889 | E0–E3 | 5 | 100 |
 
 HPLC 和 Suzuki 从得分不高于中位数的记录中无放回抽取初始观测。XGBoost 和 SVM 使用 HPO-B 官方的五组起点，每组包含五个配置，按 `seed % 5` 分配。配对分析按起点对 20 条轨迹分组。仓库已包含两个分类器的评估表。
+
+四个表格任务的 E0 和 E3 共用针对任务的候选覆盖和池内评分策略，E3 还会引导搜索邻域。E1、E2 使用基础采样和选点策略。比较时请把这个差别纳入解释。DRD2 的 `IPO_GUARD`、`UCB_TOP`、`STRUCT_PRIORITY` 默认均为 1。
 
 ### 实验编号
 
@@ -122,7 +146,7 @@ TASK=hplc EXPERIMENT=E3 PRESET=paper SEEDS=0 RUN_NAME=hplc_local_s0 python run.p
 
 ### EBase 领域模型
 
-下载器按照 [models.json](backends/ebase/models.json) 中指定的版本和 SHA256 校验文件。`TASK=all` 下载两个模型，也可用 `TASK=peptide` 或 `TASK=drd2` 单独下载。单模型自定义路径使用 `EBASE_MODEL_DIR`。
+下载器按照 [ebase.json](models/ebase.json) 中指定的版本和 SHA256 校验文件。`TASK=all` 下载两个模型，也可用 `TASK=peptide` 或 `TASK=drd2` 单独下载。单模型自定义路径使用 `EBASE_MODEL_DIR`。
 
 ```bash
 TASK=all python download_models.py
@@ -223,7 +247,7 @@ python merge_shards.py cat_B1_pair \
 以下命令按需单独执行，将输入目录替换为实际完成的实验目录。三条命令依次用于对比 Catechol 基座、对比 EBase 与 Qwen、汇总四个表格任务。
 
 ```bash
-python backends/core/compare_cat.py reports/cat_bases B1=runs/cat_B1_pair B2=runs/cat_B2_pair
+python compare_cat.py reports/cat_bases B1=runs/cat_B1_pair B2=runs/cat_B2_pair
 python compare.py pep_three runs/pep_EBase_all runs/pep_E0_all runs/pep_E3_all
 python transfer_report.py reports/four runs/hplc_all runs/suzuki_all runs/svm_all runs/xgboost_all
 ```
@@ -262,7 +286,5 @@ python transfer_report.py reports/four runs/hplc_all runs/suzuki_all runs/svm_al
 
 ```bash
 python -m unittest discover -s tests -v
-for suite in backends/*/tests; do
-  (cd "${suite%/tests}" && python -m unittest discover -s tests -v) || break
-done
+python tools/export_results.py --verify results
 ```

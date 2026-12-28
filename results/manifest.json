@@ -1,0 +1,222 @@
+{
+  "archive": "A-Result",
+  "comparisons": "Per-seed metrics and group means and sample SDs checked against the archive.",
+  "files": {
+    "actor_per_seed.csv": {
+      "rows": 80,
+      "sha256": "1e7a9ab90cfbf27896dcf528ab8487b4e3ce94430a38f27a9ff281503f46fd8f"
+    },
+    "actor_samples.csv": {
+      "rows": 20480,
+      "sha256": "9cc275e690bdb4cb9013f924729a14ef3c0783d284a993b923f43f1c68d19e75"
+    },
+    "actor_summary.csv": {
+      "rows": 4,
+      "sha256": "210ecdf531bb4b3a99a1d99c5406811dfa8c9f499621041a4b5c1fe8e13c9763"
+    },
+    "checkpoints.csv": {
+      "rows": 80,
+      "sha256": "076e741c30a813615fcad48fffe0cc4cfe23362de4058dd022e78612aa562cbc"
+    },
+    "initial.csv": {
+      "rows": 3200,
+      "sha256": "3c1254ae20336c4a842e1001af1d9dcac7975ad9d7beba8fa61213d1c8cb58d7"
+    },
+    "per_seed.csv": {
+      "rows": 240,
+      "sha256": "8a981781513488c60358d57144d882e51ab25871a7469e5fa8e32937bb09d8b8"
+    },
+    "source_files.csv": {
+      "rows": 1192,
+      "sha256": "415a704bd4b9d1589c5e00816cfa8d68d40991012f0c0e00635d178b6119680d"
+    },
+    "summary.csv": {
+      "rows": 12,
+      "sha256": "00528de34d37fbb282491ddb4bee578beca0dcbf8eb509a362d19f6dd121d4a5"
+    },
+    "trajectory.csv": {
+      "rows": 24000,
+      "sha256": "5d45f747fc1b31537eee176a45230f1abbd9883f520dd498cc54fa4d84c32b3c"
+    }
+  },
+  "label_source": "directory names",
+  "runs": [
+    {
+      "archived_round_json_count": 2000,
+      "initial_per_seed": 10,
+      "method": "E0",
+      "offline_draws_per_seed": 0,
+      "online_steps_per_seed": 100,
+      "protocol_model_family": "qwen2",
+      "run": "B1_cat_E0",
+      "seeds": 20,
+      "task": "catechol"
+    },
+    {
+      "archived_round_json_count": 2000,
+      "initial_per_seed": 10,
+      "method": "E1",
+      "offline_draws_per_seed": 0,
+      "online_steps_per_seed": 100,
+      "protocol_model_family": "qwen2",
+      "run": "B1_cat_E1",
+      "seeds": 20,
+      "task": "catechol"
+    },
+    {
+      "archived_round_json_count": 2000,
+      "initial_per_seed": 10,
+      "method": "E2",
+      "offline_draws_per_seed": 0,
+      "online_steps_per_seed": 100,
+      "protocol_model_family": "qwen2",
+      "run": "B1_cat_E2",
+      "seeds": 20,
+      "task": "catechol"
+    },
+    {
+      "archived_round_json_count": 2000,
+      "initial_per_seed": 10,
+      "method": "E3",
+      "offline_draws_per_seed": 0,
+      "online_steps_per_seed": 100,
+      "protocol_model_family": "qwen2",
+      "run": "B1_cat_E3",
+      "seeds": 20,
+      "task": "catechol"
+    },
+    {
+      "archived_round_json_count": 2000,
+      "initial_per_seed": 10,
+      "method": "E4",
+      "offline_draws_per_seed": 0,
+      "online_steps_per_seed": 100,
+      "protocol_model_family": "qwen2",
+      "run": "B1_cat_E4",
+      "seeds": 20,
+      "task": "catechol"
+    },
+    {
+      "archived_round_json_count": 0,
+      "initial_per_seed": 10,
+      "method": "E0",
+      "offline_draws_per_seed": 0,
+      "online_steps_per_seed": 100,
+      "protocol_model_family": "qwen3",
+      "run": "B2_cat_E0",
+      "seeds": 20,
+      "task": "catechol"
+    },
+    {
+      "archived_round_json_count": 0,
+      "initial_per_seed": 10,
+      "method": "E3",
+      "offline_draws_per_seed": 0,
+      "online_steps_per_seed": 100,
+      "protocol_model_family": "qwen3",
+      "run": "B2_cat_E3",
+      "seeds": 20,
+      "task": "catechol"
+    },
+    {
+      "archived_round_json_count": 2000,
+      "initial_per_seed": 10,
+      "method": "E4",
+      "offline_draws_per_seed": 0,
+      "online_steps_per_seed": 100,
+      "protocol_model_family": "qwen2",
+      "run": "B2_cat_E4",
+      "seeds": 20,
+      "task": "catechol"
+    },
+    {
+      "archived_round_json_count": 0,
+      "initial_per_seed": 10,
+      "method": "E13_E0",
+      "offline_draws_per_seed": 256,
+      "online_steps_per_seed": 0,
+      "protocol_model_family": "qwen2",
+      "run": "cat_E13_E0",
+      "seeds": 20,
+      "task": "catechol"
+    },
+    {
+      "archived_round_json_count": 0,
+      "initial_per_seed": 10,
+      "method": "E13_E1",
+      "offline_draws_per_seed": 256,
+      "online_steps_per_seed": 0,
+      "protocol_model_family": "qwen2",
+      "run": "cat_E13_E1",
+      "seeds": 20,
+      "task": "catechol"
+    },
+    {
+      "archived_round_json_count": 0,
+      "initial_per_seed": 10,
+      "method": "E13_E2",
+      "offline_draws_per_seed": 256,
+      "online_steps_per_seed": 0,
+      "protocol_model_family": "qwen2",
+      "run": "cat_E13_E2",
+      "seeds": 20,
+      "task": "catechol"
+    },
+    {
+      "archived_round_json_count": 0,
+      "initial_per_seed": 10,
+      "method": "E13_E3",
+      "offline_draws_per_seed": 256,
+      "online_steps_per_seed": 0,
+      "protocol_model_family": "qwen2",
+      "run": "cat_E13_E3",
+      "seeds": 20,
+      "task": "catechol"
+    },
+    {
+      "archived_round_json_count": 2000,
+      "initial_per_seed": 10,
+      "method": "E0",
+      "offline_draws_per_seed": 0,
+      "online_steps_per_seed": 100,
+      "protocol_model_family": "qwen2",
+      "run": "drd2_E0",
+      "seeds": 20,
+      "task": "drd2"
+    },
+    {
+      "archived_round_json_count": 2000,
+      "initial_per_seed": 10,
+      "method": "E3",
+      "offline_draws_per_seed": 0,
+      "online_steps_per_seed": 100,
+      "protocol_model_family": "qwen2",
+      "run": "drd2_E3",
+      "seeds": 20,
+      "task": "drd2"
+    },
+    {
+      "archived_round_json_count": 2000,
+      "initial_per_seed": 10,
+      "method": "E0",
+      "offline_draws_per_seed": 0,
+      "online_steps_per_seed": 100,
+      "protocol_model_family": "qwen2",
+      "run": "pep_E0_all",
+      "seeds": 20,
+      "task": "peptide"
+    },
+    {
+      "archived_round_json_count": 2000,
+      "initial_per_seed": 10,
+      "method": "E3",
+      "offline_draws_per_seed": 0,
+      "online_steps_per_seed": 100,
+      "protocol_model_family": "qwen2",
+      "run": "pep_E3_all",
+      "seeds": 20,
+      "task": "peptide"
+    }
+  ],
+  "schema": 1
+}
