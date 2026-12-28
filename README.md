@@ -19,7 +19,7 @@ python -m pip install "torch>=2.6"
 python -m pip install -r requirements.txt
 ```
 
-The repository includes benchmark data, the DRD2 scorer and tokenizer files for the two domain models. See [data sources](data/SOURCES.md) and [tested dependency versions](requirements-tested.txt). Download model weights separately.
+The repository includes benchmark data and the DRD2 scorer. See [data sources](data/SOURCES.md) and [tested dependency versions](requirements-tested.txt). Download model weights separately.
 
 ### CPU example
 
@@ -76,9 +76,9 @@ The table shows the `paper` budget **per seed**. Online evaluations count only n
 
 | `TASK` | Benchmark | `EXPERIMENT` | Initial observations | Online evaluations |
 |---|---|---|---:|---:|
-| `catechol` | Reaction conditions | E0–E9, E13 | 10 | 100 |
-| `peptide` | Peptide-AMP | E0–E9, EBase | 10 | 100 |
-| `drd2` | SMILES-DRD2 | E0–E9, EBase | 10 | 100 |
+| `catechol` | Reaction conditions | E0–E4, E13 | 10 | 100 |
+| `peptide` | Peptide-AMP | E0–E4 | 10 | 100 |
+| `drd2` | SMILES-DRD2 | E0–E4 | 10 | 100 |
 | `hplc` | Chromatography conditions | E0–E3 | 10 | 50 |
 | `suzuki` | Suzuki–Miyaura reaction | E0–E3 | 10 | 50 |
 | `xgboost` | HPO-B 6767/31 | E0–E3 | 5 | 100 |
@@ -92,20 +92,14 @@ On the four tabular tasks, E0 and E3 share task-specific candidate coverage and 
 
 | ID | Method | Planner |
 |---|---|---|
-| EBase | Domain-model baseline using PeptideGPT or GPT2-ZINC | No |
 | E0 | Qwen baseline without memory, hypothesis guidance or warm-up | No |
 | E1 | Memory only | No |
 | E2 | Hypothesis guidance without a separate best-observation record for the Actor | Yes |
 | E3 | Memory, hypothesis guidance, free exploration and active testing | Yes |
 | E4 | Alternative Planner | Yes |
-| E5 | Closed-source Planner | Yes |
-| E6 | Random local tests | No |
-| E7 | Raw observation history | No |
-| E8 | Fixed split between free and guided candidates | Yes |
-| E9 | Guided branch only when a hypothesis is active | Yes |
 | E13 | Offline Actor evaluation without memory or hypothesis context | No |
 
-Run EBase and E13 separately. Other methods can be listed together, for example `EXPERIMENT=E0,E3`. For matched comparisons, keep the model, seed set and task settings fixed unless you are testing one of those factors.
+Run E13 separately. Online methods can be listed together, for example `EXPERIMENT=E0,E3`. For matched comparisons, keep the model, seed set and task settings fixed unless you are testing one of those factors.
 
 ## Models
 
@@ -136,7 +130,6 @@ TASK=catechol EXPERIMENT=E3 PRESET=paper SEEDS=0 ACTION=plan python run.py
 
 - For a service that requires authentication, set `PLANNER_API_KEY` or `VLLM_SMALL_KEY`.
 - E4 requires `E4_MODEL`. Set `E4_BASE_URL` and `VLLM_LARGE_KEY` if the endpoint or credentials differ.
-- E5 requires `E5_BASE_URL`, `E5_MODEL` and `CLOSED_PLANNER_API_KEY`.
 
 ### Local Planner for the four tabular tasks
 
@@ -146,16 +139,6 @@ For HPLC, Suzuki, XGBoost and SVM, a standalone `E3` run with `PRESET=paper` can
 python -c 'from huggingface_hub import snapshot_download; snapshot_download("Qwen/Qwen3-4B", local_dir="models/Qwen3-4B")'
 PLANNER_MODE=local LOCAL_PLANNER_DIR="$PWD/models/Qwen3-4B" \
 TASK=hplc EXPERIMENT=E3 PRESET=paper SEEDS=0 RUN_NAME=hplc_local_s0 python run.py
-```
-
-### EBase checkpoints
-
-The downloader uses the model entries in [ebase.json](models/ebase.json). Use `TASK=all` for both models, or `TASK=peptide` or `TASK=drd2` for one. Set `EBASE_MODEL_DIR` to override the directory for a single model.
-
-```bash
-TASK=all python download_models.py
-TASK=peptide EXPERIMENT=EBase SEEDS=0 ACTION=plan python run.py
-TASK=drd2 EXPERIMENT=EBase SEEDS=0 ACTION=plan python run.py
 ```
 
 ## Training
@@ -248,15 +231,14 @@ python merge_shards.py cat_B1_pair \
 
 ### Compare experiments
 
-Use the commands below independently, replacing input directories with your completed runs. The first compares Catechol backbones, the second compares EBase with Qwen, and the third summarizes the four tabular tasks.
+Replace the input directories with your completed runs. The first command compares Catechol backbones. The second summarizes the four tabular tasks.
 
 ```bash
 python compare_cat.py reports/cat_bases B1=runs/cat_B1_pair B2=runs/cat_B2_pair
-python compare.py pep_three runs/pep_EBase_all runs/pep_E0_all runs/pep_E3_all
 python transfer_report.py reports/four runs/hplc_all runs/suzuki_all runs/svm_all runs/xgboost_all
 ```
 
-The full EBase merge and the four-task report require seeds 0–19 for `PRESET=paper`. The four-task report writes `transfer.csv` and `macro.csv`. It also writes `transfer_paired.csv` when matched methods are present. With E3 alone, E0 contrasts remain blank.
+The four-task report requires seeds 0–19 for `PRESET=paper`. It writes `transfer.csv` and `macro.csv`. It also writes `transfer_paired.csv` when matched methods are present. With E3 alone, E0 contrasts remain blank.
 
 ### Output files and metrics
 
@@ -282,4 +264,4 @@ Look under `runs/<RUN_NAME>/` for the following files.
 | Top5Rate | Fraction of new evaluations at or above the table's 95th percentile |
 | OnlineCalls | Number of new observations returned to the optimizer |
 
-The pool curve shows each round separately. EBase averages valid entries and retains duplicates. The four tabular tasks additionally report the last four metrics. Each round returns one new score to the optimizer. Generation attempts, surrogate predictions and offline pool scoring do not consume this feedback budget.
+The pool curve shows each round separately. The four tabular tasks additionally report the last four metrics. Each round returns one new score to the optimizer. Generation attempts, surrogate predictions and offline pool scoring do not consume this feedback budget.

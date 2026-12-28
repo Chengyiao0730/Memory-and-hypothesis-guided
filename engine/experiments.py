@@ -8,10 +8,9 @@ ONLINE = ("E0", "E1", "E2", "E3")
 
 GROUPS = {
     "P0": ["E0", "E3", "E1", "E2"],
-    "P1": ["E4", "E5", "E6", "E7"],
+    "P1": ["E4"],
     "CORE": ["P0", "P1"],
     "P2": ["PLAN_FREQ", "PROBE_FREQ", "MEM_SIZE"],
-    "BRANCH": ["E3", "E8", "E9"],
 }
 LABELS = [
     "原版",
@@ -19,11 +18,6 @@ LABELS = [
     "仅假设",
     "完整 · 小模型",
     "完整 · 大模型",
-    "完整 · 闭源",
-    "随机局部验证",
-    "原始历史",
-    "固定双路",
-    "单路引导",
 ]
 
 
@@ -31,15 +25,13 @@ def catalog():
     groups = deepcopy(GROUPS)
     arms = {}
     for i, label in enumerate(LABELS):
-        planner = {2: "small", 3: "small", 4: "large", 5: "closed", 8: "small", 9: "small"}.get(i)
+        planner = {2: "small", 3: "small", 4: "large"}.get(i)
         arms[f"E{i}"] = dict(
             label=label,
-            memory=i in (1, 3, 4, 5, 6, 8, 9),
-            raw=i == 7,
+            memory=i in (1, 3, 4),
             planner=planner,
-            random_probe=i == 6,
             overrides={},
-            mode={8: "fixed", 9: "single"}.get(i, "adaptive" if planner else "free"),
+            mode="adaptive" if planner else "free",
         )
     axes = {
         "PLAN_FREQ": ("PLAN", ["planner_every"]),
@@ -78,12 +70,10 @@ def select(value):
     names = [item.strip() for item in value.split(",")] if isinstance(value, str) else list(value)
     if not names or len(set(names)) != len(names):
         raise ValueError("Use one or more distinct method names")
-    if "EBase" in names or "E13" in names:
-        if names == ["EBase"] and config.TASK in ("peptide", "drd2"):
-            return names
+    if "E13" in names:
         if names == ["E13"] and config.TASK == "catechol":
             return names
-        raise ValueError("Run EBase separately on peptide or drd2, or E13 separately on catechol")
+        raise ValueError("Run E13 separately on catechol")
     visit(names)
     if config.TASK in config.TABLES and not set(result) <= set(ONLINE):
         raise ValueError(f"{config.TASK} supports E0, E1, E2 and E3")
@@ -97,7 +87,7 @@ def planner_service(name):
     from .planner import validate_service
 
     profile = catalog()[0][name]["planner"]
-    prefix = {"small": "PLANNER", "large": "E4", "closed": "E5"}[profile]
+    prefix = {"small": "PLANNER", "large": "E4"}[profile]
     entry = config.PLANNERS[profile]
     # Never copy arbitrary config entries (e.g. a token) into arm.json.
     allowed = {"base_url", "model", "key_env", "require_key"} | set(config.PLANNER_OPTIONS)
@@ -116,7 +106,7 @@ def planner_service(name):
             local_dir=str(config.resolve_path(config.LOCAL_PLANNER_DIR)),
             require_key=False,
         )
-    elif profile != "closed" and not os.getenv(service["key_env"]) and os.getenv("PLANNER_API_KEY"):
+    elif not os.getenv(service["key_env"]) and os.getenv("PLANNER_API_KEY"):
         service["key_env"] = "PLANNER_API_KEY"
     if not service["base_url"] or not service["model"]:
         raise ValueError(f'{name} needs base_url and model in config.py PLANNERS["{profile}"].')

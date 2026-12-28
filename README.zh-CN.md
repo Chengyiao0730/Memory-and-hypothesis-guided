@@ -19,7 +19,7 @@ python -m pip install "torch>=2.6"
 python -m pip install -r requirements.txt
 ```
 
-仓库包含基准数据、DRD2 评分器和两个领域模型的分词器文件。详见[数据来源](data/SOURCES.md)和[已测试的依赖版本](requirements-tested.txt)。模型权重需单独下载。
+仓库包含基准数据和 DRD2 评分器。详见[数据来源](data/SOURCES.md)和[已测试的依赖版本](requirements-tested.txt)。模型权重需单独下载。
 
 ### CPU 运行示例
 
@@ -76,9 +76,9 @@ python plot_results.py
 
 | `TASK` | 基准任务 | `EXPERIMENT` | 初始观测 | 新增评估 |
 |---|---|---|---:|---:|
-| `catechol` | 反应条件优化 | E0–E9、E13 | 10 | 100 |
-| `peptide` | Peptide-AMP | E0–E9、EBase | 10 | 100 |
-| `drd2` | SMILES-DRD2 | E0–E9、EBase | 10 | 100 |
+| `catechol` | 反应条件优化 | E0–E4、E13 | 10 | 100 |
+| `peptide` | Peptide-AMP | E0–E4 | 10 | 100 |
+| `drd2` | SMILES-DRD2 | E0–E4 | 10 | 100 |
 | `hplc` | 色谱条件优化 | E0–E3 | 10 | 50 |
 | `suzuki` | Suzuki–Miyaura 反应 | E0–E3 | 10 | 50 |
 | `xgboost` | HPO-B 6767/31 | E0–E3 | 5 | 100 |
@@ -92,20 +92,14 @@ HPLC 和 Suzuki 从得分不高于中位数的记录中无放回抽取初始观�
 
 | 编号 | 实验内容 | 使用 Planner |
 |---|---|---|
-| EBase | PeptideGPT 或 GPT2-ZINC 领域模型基线 | 否 |
 | E0 | Qwen 基线，不使用实验记忆、假设引导或预热 | 否 |
 | E1 | 仅记忆引导 | 否 |
 | E2 | 仅假设引导，Actor 不额外接收单独的最佳实验记录 | 是 |
 | E3 | 实验记忆、假设引导、自由探索和主动验证 | 是 |
 | E4 | 更换 Planner | 是 |
-| E5 | 闭源 Planner | 是 |
-| E6 | 随机局部验证 | 否 |
-| E7 | 原始实验历史 | 否 |
-| E8 | 固定自由与引导分支的候选比例 | 是 |
-| E9 | 假设生效时仅使用引导分支 | 是 |
 | E13 | 移除记忆与假设上下文，离线评估已训练的 Actor | 否 |
 
-EBase 和 E13 需分别单独运行。其他实验可以组合，例如 `EXPERIMENT=E0,E3`。做配对比较时，除待考察因素外，请保持基座、种子和任务配置一致。
+E13 需单独运行。在线实验可以组合，例如 `EXPERIMENT=E0,E3`。做配对比较时，除待考察因素外，请保持基座、种子和任务配置一致。
 
 ## 模型配置
 
@@ -136,7 +130,6 @@ TASK=catechol EXPERIMENT=E3 PRESET=paper SEEDS=0 ACTION=plan python run.py
 
 - 服务要求鉴权时，设置 `PLANNER_API_KEY` 或 `VLLM_SMALL_KEY`。
 - E4 需要设置 `E4_MODEL`。若地址或密钥不同，再设置 `E4_BASE_URL` 和 `VLLM_LARGE_KEY`。
-- E5 需要设置 `E5_BASE_URL`、`E5_MODEL` 和 `CLOSED_PLANNER_API_KEY`。
 
 ### 四个表格任务的本地 Planner
 
@@ -146,16 +139,6 @@ HPLC、Suzuki、XGBoost 和 SVM 在 `PRESET=paper` 下单独运行 `E3` 时，�
 python -c 'from huggingface_hub import snapshot_download; snapshot_download("Qwen/Qwen3-4B", local_dir="models/Qwen3-4B")'
 PLANNER_MODE=local LOCAL_PLANNER_DIR="$PWD/models/Qwen3-4B" \
 TASK=hplc EXPERIMENT=E3 PRESET=paper SEEDS=0 RUN_NAME=hplc_local_s0 python run.py
-```
-
-### EBase 领域模型
-
-下载器按照 [ebase.json](models/ebase.json) 中的配置获取模型文件。`TASK=all` 下载两个模型，也可用 `TASK=peptide` 或 `TASK=drd2` 单独下载。单模型自定义路径使用 `EBASE_MODEL_DIR`。
-
-```bash
-TASK=all python download_models.py
-TASK=peptide EXPERIMENT=EBase SEEDS=0 ACTION=plan python run.py
-TASK=drd2 EXPERIMENT=EBase SEEDS=0 ACTION=plan python run.py
 ```
 
 ## 训练与评估
@@ -248,15 +231,14 @@ python merge_shards.py cat_B1_pair \
 
 ### 对比实验
 
-以下命令按需单独执行，将输入目录替换为实际完成的实验目录。三条命令依次用于对比 Catechol 基座、对比 EBase 与 Qwen、汇总四个表格任务。
+将输入目录替换为实际完成的实验目录。第一条命令对比 Catechol 的不同基座，第二条命令汇总四个表格任务。
 
 ```bash
 python compare_cat.py reports/cat_bases B1=runs/cat_B1_pair B2=runs/cat_B2_pair
-python compare.py pep_three runs/pep_EBase_all runs/pep_E0_all runs/pep_E3_all
 python transfer_report.py reports/four runs/hplc_all runs/suzuki_all runs/svm_all runs/xgboost_all
 ```
 
-在 `PRESET=paper` 下，EBase 合并和四任务汇总均要求种子 0–19 齐全。四任务报告生成 `transfer.csv` 和 `macro.csv`。有匹配的方法时，还会生成 `transfer_paired.csv`。仅运行 E3 时，涉及 E0 的差值留空。
+在 `PRESET=paper` 下，四任务汇总要求种子 0–19 齐全。四任务报告生成 `transfer.csv` 和 `macro.csv`。有匹配的方法时，还会生成 `transfer_paired.csv`。仅运行 E3 时，涉及 E0 的差值留空。
 
 ### 输出文件与指标
 
@@ -282,4 +264,4 @@ python transfer_report.py reports/four runs/hplc_all runs/suzuki_all runs/svm_al
 | Top5Rate | 新增评估中得分达到全表第 95 百分位的比例 |
 | OnlineCalls | 返回给优化器的新增观测次数 |
 
-候选池曲线展示每一轮的均值。EBase 计算时只取有效项并保留重复项。四个表格任务额外报告表中最后四项指标。每轮仅向优化器反馈一个新得分，候选生成尝试、代理模型预测及事后候选池评分均不计入这一反馈预算。
+候选池曲线展示每一轮的均值。四个表格任务额外报告表中最后四项指标。每轮仅向优化器反馈一个新得分，候选生成尝试、代理模型预测及事后候选池评分均不计入这一反馈预算。

@@ -18,16 +18,6 @@ def check():
         if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             raise ValueError(f"Bad bundled data: {name}")
     print(f"Verified {len(manifest)} data files.")
-    models = read(ROOT / "models" / "ebase.json")
-    for task, spec in models.items():
-        folder = ROOT / "models" / spec["repo"].split("/")[-1]
-        for fname, meta in spec["files"].items():
-            if fname == spec["weight"]:
-                continue
-            path = folder / fname
-            if hashlib.sha256(path.read_bytes()).hexdigest() != meta["sha256"]:
-                raise ValueError(f"Bad tokenizer or metadata: {path}")
-        print(f"{task}: EBase tokenizer OK")
     check_data(DATA_PATH)
     print('catechol 1227 rows SHA256 OK')
     for task, n in [('hplc', 1007), ('suzuki', 5760), ('svm', 2584), ('xgboost', 68248)]:

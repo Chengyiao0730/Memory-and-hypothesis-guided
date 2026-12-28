@@ -13,7 +13,7 @@ def number_regex(lo, hi):
 
 
 class OutlinesCatecholGrammar:
-    """基于 outlines_core 的正则有限状态机约束解码器（支持 0/1/2 位小数，适用于 E0..E9 全部组）。"""
+    """基于 outlines_core 的正则有限状态机约束解码器（支持 0/1/2 位小数，适用于 E0..E4 全部组）。"""
 
     def __init__(self, tokenizer, space, bounds=RANGES):
         try:

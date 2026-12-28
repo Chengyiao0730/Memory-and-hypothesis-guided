@@ -42,9 +42,14 @@ class InterfaceTests(unittest.TestCase):
             self.assertEqual(p["planner_methods"], ["E3"])
             self.assertEqual(p["methods"], ["E0", "E3"])
 
-    def test_baselines_and_overrides(self):
-        for task in ("peptide", "drd2"):
-            self.assertEqual(plan(TASK=task, EXPERIMENT="EBase")["methods"], ["EBase"])
+    def test_method_groups(self):
+        for task in ("catechol", "peptide", "drd2"):
+            with self.subTest(task=task):
+                group = plan(TASK=task, EXPERIMENT="CORE")
+                self.assertCountEqual(group["methods"], ["E0", "E1", "E2", "E3", "E4"])
+                self.assertCountEqual(group["planner_methods"], ["E2", "E3", "E4"])
+
+    def test_planners_and_overrides(self):
         p = plan(TASK="catechol", EXPERIMENT="E1,E2,E3,E4", SEEDS="0-2,18", WARMUP_ROUNDS="0")
         self.assertEqual(p["planner_methods"], ["E2", "E3", "E4"])
         self.assertEqual(p["warmup_setting"], 0)
@@ -52,16 +57,15 @@ class InterfaceTests(unittest.TestCase):
         self.assertEqual(
             plan(TASK="catechol", EXPERIMENT="E13", SOURCE_RUN="runs/x")["planner_methods"], []
         )
-        self.assertEqual(plan(TASK="catechol", EXPERIMENT="E5")["planner_methods"], ["E5"])
 
     def test_invalid_requests(self):
         for req in (
             dict(TASK="peptide", EXPERIMENT="E13"),
             dict(TASK="svm", EXPERIMENT="E4"),
-            dict(TASK="hplc", EXPERIMENT="EBase"),
+            dict(TASK="hplc", EXPERIMENT="unknown"),
             dict(TASK="svm", PLANNER_MODE="typo"),
             dict(TASK="catechol", EXPERIMENT="E13"),
-            dict(TASK="peptide", EXPERIMENT="EBase,E0"),
+            dict(TASK="catechol", EXPERIMENT="E13,E0", SOURCE_RUN="runs/x"),
             dict(SEEDS="19-0"),
             dict(SEEDS="1-3,3"),
             dict(EXPERIMENT="E0,E0"),

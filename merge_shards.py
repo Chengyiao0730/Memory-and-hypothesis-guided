@@ -8,7 +8,7 @@ import sys
 import tempfile
 
 import config
-from engine.report import read, save
+from engine.report import read, report, save
 
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
 SEED_FILES = (
@@ -42,8 +42,6 @@ def merge(name, shards):
             raise ValueError(f"Empty, invalid or repeated seed in {src}")
         if common is None:
             common = cfg
-        if (common.get("method") == "EBase") != (cfg.get("method") == "EBase"):
-            raise ValueError("Merge EBase separately and use compare.py for the cross-model comparison.")
         if common != cfg:
             delta = sorted(k for k in set(common) | set(cfg) if common.get(k) != cfg.get(k))
             raise ValueError(f"Different protocol in {src}: {delta}")
@@ -53,8 +51,6 @@ def merge(name, shards):
         for f in files:
             arm = read(f)
             label = f.parent.name
-            if (label == "EBase") != (cfg.get("method") == "EBase"):
-                raise ValueError(f"Method and protocol differ in {src}")
             expected_id = "E13" if label.startswith("E13_") else label
             if arm.get("id", expected_id) != expected_id:
                 raise ValueError(f"Method and arm names differ in {f}")
@@ -76,7 +72,7 @@ def merge(name, shards):
                     if not (folder / file).is_file():
                         raise ValueError(f"Incomplete shard: {folder / file}")
                 metrics = read(folder / "metrics.json")
-                calls = metrics.get("online_evaluations" if label == "EBase" else "OnlineCalls")
+                calls = metrics.get("OnlineCalls")
                 if calls is not None and calls != cfg["rounds"]:
                     raise ValueError(f"Wrong online budget: {folder}")
                 parts[label, seed] = folder
@@ -85,15 +81,8 @@ def merge(name, shards):
         raise ValueError("Methods have different seed sets")
     if len({m.startswith("E13_") for m in arms}) > 1:
         raise ValueError("Merge E13 separately from online experiments.")
-    ebase = common.get("method") == "EBase"
     if common["preset"] == "paper" and seeds != list(range(20)):
-        if ebase:
-            raise ValueError(f"Paper EBase aggregation requires seeds 0..19. Found {seeds}")
         print(f"WARNING: paper subset only. Seeds: {seeds}", flush=True)
-    if ebase:
-        from engine.ebase_metrics import report
-    else:
-        from engine.report import report
     base.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=base, prefix=".merge-") as tmp:
         out = Path(tmp) / name
@@ -103,9 +92,6 @@ def merge(name, shards):
             save(out / label / "arm.json", arm)
         for (label, _), src in parts.items():
             dst = out / label / src.name
-            if ebase:
-                shutil.copytree(src, dst, ignore=shutil.ignore_patterns("*.tmp", "*.pt"))
-                continue
             dst.mkdir()
             for item in SEED_FILES:
                 if (src / item).is_file():

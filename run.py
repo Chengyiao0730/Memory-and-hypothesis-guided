@@ -654,27 +654,20 @@ def model_stamp(folder):
 
 def plan(methods, root):
     """Preview budgets and paths without loading any model or calling a service."""
-    if methods == ["EBase"]:
-        from engine.ebase_config import settings
-
-        cfg, model, _ = settings()
-        planners = []
-    else:
-        cfg = config.settings()
-        validate(cfg)
-        model = cfg["model"]
-        planners = [m for m in methods if specification(m, True)["planner"]]
+    cfg = config.settings()
+    validate(cfg)
+    planners = [m for m in methods if specification(m, True)["planner"]]
     info = {k: cfg[k] for k in ("task", "preset", "seeds", "rounds", "initial", "pool")}
     info.update(
         methods=methods,
-        model=str(model),
+        model=cfg["model"],
         output=str(root),
         planner_methods=planners,
         planner_mode=("mock" if cfg["tiny"] else config.PLANNER_MODE) if planners else None,
         warmup_setting=cfg.get("improvement", {}).get("warmup_rounds"),
         free_context=cfg.get("improvement", {}).get("free_context"),
     )
-    if cfg["task"] == "drd2" and methods != ["EBase"]:
+    if cfg["task"] == "drd2":
         info["drd2_flags"] = {m: config.drd2_flags(m) for m in methods}
     print(json.dumps(info, indent=2))
 
@@ -686,10 +679,6 @@ def main(single=None):
         raise ValueError("Invalid RUN_NAME")
     root = config.resolve_path(config.OUTPUT_DIR) / tag
     if config.ACTION in ("compare", "plot"):
-        if read(root / "protocol.json").get("method") == "EBase":
-            from engine.ebase_metrics import report as baseline_report
-
-            return baseline_report(root)
         return report(root)
     if config.ACTION not in ("plan", "train", "check"):
         raise ValueError("Use ACTION=plan, train, check, compare or plot")
@@ -705,10 +694,6 @@ def main(single=None):
             raise FileNotFoundError("Set LOCAL_PLANNER_DIR to the Qwen3-4B checkpoint")
     if config.ACTION == "plan":
         return plan(methods, root)
-    if methods == ["EBase"]:
-        from engine.ebase import train
-
-        return train()
     cfg = config.settings()
     from tasks import load_task
     from engine.language import Language

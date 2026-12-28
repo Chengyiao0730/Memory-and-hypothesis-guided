@@ -245,7 +245,7 @@ class Policy:
                 h["status"] = "expired"
         best = max(obs, key=lambda o: o.y)
         warmup = cfg.get("warmup_rounds", 0)
-        if warmup > 0 and step <= warmup and (arm["planner"] or arm["random_probe"]):
+        if warmup > 0 and step <= warmup and arm["planner"]:
             return [("free", base_prompt(), pool)], None, dict(evidence=[], anchor=best.id, warmup=True)
 
         def history(items):
@@ -255,15 +255,13 @@ class Policy:
 
         if arm["memory"]:
             best, evidence, notes = retrieve(obs, self.hypotheses, cfg)
-        elif arm["raw"]:
-            evidence, notes = [o.id for o in obs], history(obs)
         else:
             visible = list(dict.fromkeys([best, *obs[-cfg["basic_recent"] :]]))
             evidence, notes = [o.id for o in visible], history(visible)
 
         context = (
             "".join(line for line in notes.splitlines(True) if not line.startswith("Untested "))
-            if arm["memory"] or arm["raw"]
+            if arm["memory"]
             else ""
         )
         free_ctx = context if (cfg.get("free_context", True) or not arm["planner"]) else ""
@@ -271,13 +269,6 @@ class Policy:
         detail = dict(evidence=evidence, anchor=best.id)
         plan_step = step - warmup
         due = cfg["probe_every"] > 0 and plan_step > 0 and plan_step % cfg["probe_every"] == 0
-        probe = None
-
-        if arm["random_probe"] and due:
-            menu = self.proposals(best, obs, [o for o in obs if o.id in evidence])
-            if menu:
-                _, probe, _ = random.Random(self.seed * 100000 + step).choice(menu)
-                detail.update(random_probe=probe, menu=[dict(field=f, x=x, desc=d) for f, x, d in menu])
 
         if arm["planner"] and plan_step > 0 and (plan_step - 1) % cfg["planner_every"] == 0:
             menu = self.proposals(best, obs, [o for o in obs if o.id in evidence])
@@ -316,7 +307,8 @@ class Policy:
 
         active = self.hypotheses[-1] if self.hypotheses else None
         if not active or active["status"] != "pending":
-            return [("free", free, pool - int(probe is not None))], probe, detail
+            return [("free", free, pool)], None, detail
+        probe = None
         if due and not any(same(active["x"], o.x) for o in obs):
             probe = active["x"]
             detail["probe_id"] = active["id"]
@@ -326,10 +318,6 @@ class Policy:
         reliability = (supported + 1) / (supported + refuted + 2)
         floor = cfg["min_guided_fraction"]
         ratio = floor + (1 - 2 * floor) * reliability
-        if arm["mode"] == "fixed":
-            ratio = 0.5
-        elif arm["mode"] == "single":
-            ratio = 1.0
         free_n = pool - round(pool * ratio)
         guided_n = pool - free_n - int(probe is not None)
         detail.update(active_id=active["id"], reliability=reliability, ratio=ratio)

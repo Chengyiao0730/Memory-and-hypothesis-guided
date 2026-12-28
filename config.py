@@ -20,7 +20,6 @@ EMBED_BS = None
 ACTOR_BS = None
 FORCE_ACTOR_CHECKPOINT = None
 MODEL_DIR = "models/Qwen2.5-7B"
-EBASE_MODEL_DIR = ""
 WARMUP_ROUNDS = 15
 FREE_CONTEXT = False
 USE_CHAT_TEMPLATE = True
@@ -35,8 +34,6 @@ PLANNER_BASE_URL = ""
 PLANNER_MODEL = ""
 E4_BASE_URL = ""
 E4_MODEL = ""
-E5_BASE_URL = ""
-E5_MODEL = ""
 PLANNER_MODE = "remote"
 LOCAL_PLANNER_DIR = "models/Qwen3-4B"
 
@@ -89,15 +86,12 @@ TASK = _env("TASK").lower()
 PRESET = _env("PRESET")
 ACTION = _env("ACTION").lower()
 EXPERIMENT = _env("EXPERIMENT")
-if EXPERIMENT.lower() == "ebase":
-    EXPERIMENT = "EBase"
 RUN_NAME = _env("RUN_NAME")
 OUTPUT_DIR = _env("OUTPUT_DIR")
 SEEDS = parse_seeds(_env("SEEDS")) if _env("SEEDS") else []
 DEVICE = "cpu" if PRESET == "smoke" else _env("DEVICE")
 CPU_THREADS = int(_env("CPU_THREADS"))
 MODEL_DIR = _env("MODEL_DIR")
-EBASE_MODEL_DIR = _env("EBASE_MODEL_DIR")
 EMBED_BS_OVERRIDE = int(_env("EMBED_BS")) if _env("EMBED_BS") is not None else None
 ACTOR_BS_OVERRIDE = int(_env("ACTOR_BS")) if _env("ACTOR_BS") is not None else None
 FORCE_ACTOR_CHECKPOINT = _env_bool("FORCE_ACTOR_CHECKPOINT", FORCE_ACTOR_CHECKPOINT)
@@ -117,21 +111,20 @@ PLOT_ENABLED = _env_bool("PLOT_ENABLED", PLOT_ENABLED)
 PLOT_DPI = int(_env("PLOT_DPI"))
 
 
-def _service(prefix, key, required=False):
+def _service(prefix, key):
     def field(suffix):
         flag = prefix + "_" + suffix
-        group = {"PLANNER": "SMALL", "E4": "LARGE", "E5": "CLOSED"}[prefix]
+        group = {"PLANNER": "SMALL", "E4": "LARGE"}[prefix]
         return (os.getenv(flag) or os.getenv(f"PLANNER_{group}_{suffix}") or globals()[flag]).strip()
 
     return dict(
-        base_url=field("BASE_URL").rstrip("/"), model=field("MODEL"), key_env=key, require_key=required
+        base_url=field("BASE_URL").rstrip("/"), model=field("MODEL"), key_env=key, require_key=False
     )
 
 
 PLANNERS = {
     "small": _service("PLANNER", "VLLM_SMALL_KEY"),
     "large": _service("E4", "VLLM_LARGE_KEY"),
-    "closed": _service("E5", "CLOSED_PLANNER_API_KEY", True),
 }
 
 DRD2_DOMAIN = dict(

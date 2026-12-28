@@ -30,11 +30,6 @@ NAMES = {
     "E2": "Hypothesis only",
     "E3": "Full method",
     "E4": "Large planner",
-    "E5": "Closed planner",
-    "E6": "Random local test",
-    "E7": "Raw history",
-    "E8": "Fixed allocation",
-    "E9": "Guided only",
 }
 STYLES = [
     ("#4C318F", "-", "o"),
@@ -128,7 +123,7 @@ def _label(name):
 
 
 def _pages(methods):
-    main = [m for m in methods if m in NAMES and m not in ("E8", "E9")]
+    main = [m for m in methods if m in NAMES]
     if len(methods) <= 8:
         return [("", methods)]
     extra = [m for m in methods if m not in main]
@@ -137,7 +132,6 @@ def _pages(methods):
         ("PLAN_", "planning"),
         ("PROBE_", "verification"),
         ("MEM_", "memory"),
-        ("E", "branches"),
     ]:
         selected = [n for n in extra if n.startswith(prefix)]
         if selected:
@@ -154,7 +148,7 @@ def _pages(methods):
 
 
 def _styles(names):
-    indices = {f"E{i}": i for i in range(8)}
+    indices = {name: i for i, name in enumerate(NAMES)}
     used = {indices[n] for n in names if n in indices}
     free = iter(i for i in (0, 1, 2, 4, 5, 6, 7, 3) if i not in used)
     return {n: STYLES[indices[n] if n in indices else next(free)] for n in names}
