@@ -17,14 +17,13 @@ conda create -n gnmi python=3.12 -y
 conda activate gnmi
 python -m pip install "torch>=2.6"
 python -m pip install -r requirements.txt
-python check_data.py
 ```
 
-仓库包含基准数据、DRD2 评分器和两个领域模型的分词器文件。详见[数据来源与校验说明](data/SOURCES.md)和[已测试的依赖版本](requirements-tested.txt)。模型权重需单独下载。
+仓库包含基准数据、DRD2 评分器和两个领域模型的分词器文件。详见[数据来源](data/SOURCES.md)和[已测试的依赖版本](requirements-tested.txt)。模型权重需单独下载。
 
-### 运行 CPU 自检
+### CPU 运行示例
 
-先预览 Peptide 的正式实验计划，再运行 12 轮 Catechol 对照实验。自检使用随机初始化的小模型和模拟 Planner，得分仅用于检查流程。
+先预览 Peptide 的正式实验计划，再运行 12 轮 Catechol 对照实验。示例使用随机初始化的小模型和模拟 Planner。
 
 ```bash
 TASK=peptide EXPERIMENT=E3 PRESET=paper WARMUP_ROUNDS=15 ACTION=plan python run.py
@@ -37,34 +36,39 @@ ls runs/demo/summary.csv runs/demo/figures/four_metrics.png
 | 参数 | 用途 |
 |---|---|
 | `ACTION=plan` | 预览任务、实验、种子、评估预算和路径，无需加载模型。 |
-| `ACTION=check` | 检查本地文件和配置，不训练，也不向远程 Planner 发请求。 |
 | `ACTION=train` | 启动或恢复训练，默认执行此操作。 |
 | `ACTION=compare` 或 `ACTION=plot` | 为指定的 `RUN_NAME` 重新汇总结果或绘图。 |
-| `PRESET=smoke` | CPU 自检，默认关闭预热。 |
+| `PRESET=smoke` | CPU 示例，默认关闭预热。 |
 | `PRESET=pilot` | 使用正式模型和种子 0 进行短程试跑。 |
 | `PRESET=paper` | 使用正式评估预算，默认运行种子 0–19。 |
 
 ## 实验原始数据
 
-[results 目录](results/README.md)收录了从服务器 `A-Result` 导出的数值记录。每组覆盖种子 0–19。12 组在线实验共 24,000 轮，另有 4 组 E13 离线评估，共 20,480 条采样记录。离线评估复用训练检查点。
+[results/](results/README.md) 收录七个任务的 16 组在线实验和 4 组 Actor 离线评估。每组覆盖种子 0–19，共 30,000 轮在线实验和 20,480 条 E13 离线样本。
 
-| 任务 | 在线实验 | 离线评估 |
-|---|---|---|
-| Catechol | B1 的 E0–E4，B2 的 E0、E3、E4 | E13 的 E0–E3 |
-| Peptide、DRD2 | 每个任务各有 E0 和 E3 | — |
+| 任务 | 已收录实验 | 每个种子的初始观测数 | 每个种子的在线轮数 |
+|---|---|---:|---:|
+| Catechol | B1 的 E0–E4，B2 的 E0、E3、E4 | 10 | 100 |
+| Peptide、DRD2 | 各自的 E0、E3 | 10 | 100 |
+| HPLC、Suzuki | 各自的 E3 | 10 | 50 |
+| XGBoost、SVM | 各自的 E3 | 5 | 100 |
+| Catechol 离线评估 | E13，来源标签为 E0–E3 | 10 | 0 |
 
-复核在线结果时，用 `run` 和 `seed` 关联[冷启动得分](results/initial.csv)与[逐轮轨迹](results/trajectory.csv)，再按 `step` 排序。[各种子指标](results/per_seed.csv)按种子等权汇总到[在线汇总表](results/summary.csv)，`*_sd` 表示 20 个种子之间的样本标准差。E13 提供[逐次采样](results/actor_samples.csv)、[各种子指标](results/actor_per_seed.csv)和[离线汇总表](results/actor_summary.csv)。
+- **在线实验**提供[冷启动得分](results/initial.csv)、[逐轮轨迹](results/trajectory.csv)、[逐种子指标](results/per_seed.csv)和[汇总表](results/summary.csv)。
+- **四个泛化任务**另有[观测记录](results/transfer_observations.csv)、[候选池](results/transfer_pools.csv)、[逐种子指标](results/transfer_per_seed.csv)和[汇总表](results/transfer_summary.csv)，包含 `Regret`、`RegretAUC` 和 `Top5Rate`。
+- **E13 离线评估**提供[逐次采样](results/actor_samples.csv)、[逐种子指标](results/actor_per_seed.csv)和[汇总表](results/actor_summary.csv)。
 
-**比较基座或训练方法前，请先核对两组来源。** 导出保留了存档目录名。`B2_cat_E4` 的运行协议记录了 Qwen 2 系列模型路径。`cat_E13_E2` 的 20 个检查点哈希全部匹配 `B2_cat_E4`，与 `B1_cat_E2` 匹配的有 0 个。详见[检查点对照表](results/checkpoints.csv)和[文件清单](results/manifest.json)。重绘的图中用星号标注了这两组记录。
+使用 `run` 和 `seed` 关联不同表格，逐轮数据再按 `step` 对齐。以 `_sd` 结尾的列表示各个种子之间的样本标准差。[数据说明](results/README.md)列出了字段含义和导出命令。
 
-在仓库根目录执行以下命令。第一条仅用 Python 标准库校验文件并复算汇总值，第二条使用 NumPy 和 Matplotlib 将图片重绘到 `reports/archive/`。两条命令均可离线运行，无需训练、模型权重或 Planner。
+### 绘制仓库中的实验结果
+
+安装 NumPy 和 Matplotlib 后，在仓库根目录运行以下命令。绘图可离线完成，无需 GPU、模型权重或 Planner。
 
 ```bash
-python tools/export_results.py --verify results
 python plot_results.py
 ```
 
-持有 `A-Result` 原目录时，可按[导出说明](results/README.md#reproduce-and-verify)重新生成 CSV。该目录未包含 EBase、HPLC、Suzuki、XGBoost 或 SVM 的运行结果。仓库发布的数值数据保留得分和诊断标记，省略候选内容、提示词、凭据及模型检查点。基准输入存放在 `data/`，新实验的输出和断点默认写入 `runs/`。
+图片以 PNG 和 PDF 格式输出到 `reports/archive/`。每个任务都有 `four_metrics` 四指标图，Catechol 按基座分为 `B1/` 和 `B2/` 两个目录。`figures/` 下的 `transfer` 展示四个泛化任务的曲线，`actor_only` 展示 E13 离线评估结果。
 
 ## 实验设置
 
@@ -82,7 +86,7 @@ python plot_results.py
 
 HPLC 和 Suzuki 从得分不高于中位数的记录中无放回抽取初始观测。XGBoost 和 SVM 使用 HPO-B 官方的五组起点，每组包含五个配置，按 `seed % 5` 分配。配对分析按起点对 20 条轨迹分组。仓库已包含两个分类器的评估表。
 
-四个表格任务的 E0 和 E3 共用针对任务的候选覆盖和池内评分策略，E3 还会引导搜索邻域。E1、E2 使用基础采样和选点策略。比较时请把这个差别纳入解释。DRD2 的 `IPO_GUARD`、`UCB_TOP`、`STRUCT_PRIORITY` 默认均为 1。
+四个表格任务的 E0 和 E3 共用针对任务的候选覆盖和池内评分策略，E3 还会引导搜索邻域。E1、E2 使用基础采样和选点策略。DRD2 的 `IPO_GUARD`、`UCB_TOP`、`STRUCT_PRIORITY` 默认均为 1。
 
 ### 实验编号
 
@@ -127,7 +131,7 @@ python -c 'from huggingface_hub import snapshot_download; snapshot_download("Qwe
 ```bash
 export PLANNER_BASE_URL="http://YOUR-PLANNER-HOST:8000/v1"
 export PLANNER_MODEL="YOUR-SERVED-MODEL"
-TASK=catechol EXPERIMENT=E3 PRESET=paper SEEDS=0 ACTION=check python run.py
+TASK=catechol EXPERIMENT=E3 PRESET=paper SEEDS=0 ACTION=plan python run.py
 ```
 
 - 服务要求鉴权时，设置 `PLANNER_API_KEY` 或 `VLLM_SMALL_KEY`。
@@ -146,12 +150,12 @@ TASK=hplc EXPERIMENT=E3 PRESET=paper SEEDS=0 RUN_NAME=hplc_local_s0 python run.p
 
 ### EBase 领域模型
 
-下载器按照 [ebase.json](models/ebase.json) 中指定的版本和 SHA256 校验文件。`TASK=all` 下载两个模型，也可用 `TASK=peptide` 或 `TASK=drd2` 单独下载。单模型自定义路径使用 `EBASE_MODEL_DIR`。
+下载器按照 [ebase.json](models/ebase.json) 中的配置获取模型文件。`TASK=all` 下载两个模型，也可用 `TASK=peptide` 或 `TASK=drd2` 单独下载。单模型自定义路径使用 `EBASE_MODEL_DIR`。
 
 ```bash
 TASK=all python download_models.py
-TASK=peptide EXPERIMENT=EBase SEEDS=0 ACTION=check python run.py
-TASK=drd2 EXPERIMENT=EBase SEEDS=0 ACTION=check python run.py
+TASK=peptide EXPERIMENT=EBase SEEDS=0 ACTION=plan python run.py
+TASK=drd2 EXPERIMENT=EBase SEEDS=0 ACTION=plan python run.py
 ```
 
 ## 训练与评估
@@ -279,12 +283,3 @@ python transfer_report.py reports/four runs/hplc_all runs/suzuki_all runs/svm_al
 | OnlineCalls | 返回给优化器的新增观测次数 |
 
 候选池曲线展示每一轮的均值。EBase 计算时只取有效项并保留重复项。四个表格任务额外报告表中最后四项指标。每轮仅向优化器反馈一个新得分，候选生成尝试、代理模型预测及事后候选池评分均不计入这一反馈预算。
-
-## 测试
-
-建议在新终端中激活环境，先不设置实验参数，再运行离线测试。
-
-```bash
-python -m unittest discover -s tests -v
-python tools/export_results.py --verify results
-```

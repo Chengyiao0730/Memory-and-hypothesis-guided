@@ -1,23 +1,17 @@
-"""Export numeric records from the 16 A-Result groups or verify the CSV release.
+"""Export numeric data from A-Result and the four transfer tasks using the standard library.
 
-Examples
-    python tools/export_results.py /path/to/A-Result /new/output
-    python tools/export_results.py --verify results
-
-Only Python's standard library is required. Checkpoints are hashed as opaque bytes,
-never deserialized. Inputs stay local. The exporter never copies prompts, raw
-molecules, peptide sequences, credential-bearing configuration or machine paths.
+    python tools/export_results.py /path/to/A-Result /new/output --transfer /path/to/runs/runs
 """
 
 import argparse
-from collections import defaultdict
 import csv
 import hashlib
 import io
 import json
 import math
-from pathlib import Path
 import statistics as stats
+from collections import defaultdict
+from pathlib import Path
 
 ONLINE = ("BSF", "Mean", "Top10", "PoolMean", "BSF_AUC", "ActorPoolMean")
 ACTOR = ("ActorMean", "ActorTop10", "ActorBest", "UniqueRate", "NovelRate", "BeatTrainingBestRate")
@@ -28,6 +22,26 @@ GROUPS = {
     **{f"drd2_E{i}": ("drd2", f"E{i}") for i in (0, 3)},
     **{f"pep_E{i}_all": ("peptide", f"E{i}") for i in (0, 3)},
 }
+SHARDS = {
+    "hplc": ("hplc_v2",),
+    "suzuki": ("suzuki_v2",),
+    "xgboost": ("xgboost_v3_g0", "xgboost_v3_g1"),
+    "svm": ("svm_v4_g0", "svm_v4_g1"),
+}
+TRANSFER = {f"{task}_E3": (task, "E3") for task in SHARDS}
+BUDGETS = {"hplc": (50, 10), "suzuki": (50, 10), "xgboost": (100, 5), "svm": (100, 5)}
+TRANSFER_FIELDS = (
+    *ONLINE,
+    "Regret",
+    "RegretAUC",
+    "Top5Rate",
+    "RegretAt25",
+    "RegretAt50",
+    "RegretAt100",
+    "RawBest",
+    "OnlineCalls",
+    "Probes",
+)
 SEEDS = range(20)
 N_STEPS, N_INIT, N_DRAWS = 100, 10, 256
 TOL = 1e-10
@@ -85,8 +99,24 @@ def compare(actual, recorded, label):
             )
 
 
-def online_metrics(initial, rows, label):
-    check(len(rows) == N_STEPS, f"{label}: unexpected trajectory length")
+def online_row(record, r):
+    return dict(
+        **record,
+        step=int(r["step"]),
+        score=numeric(r["score"]),
+        probe=bit(r["probe"]),
+        pairs=int(r["pairs"]),
+        actor_pool=numeric(r["actor_pool"]),
+        pool_this_round=numeric(r["pool_this_round"]),
+        BSF=numeric(r["BSF"]),
+        Mean=numeric(r["Mean"]),
+        Top10=numeric(r["Top10"]) if r["Top10"] else None,
+        PoolMean=numeric(r["PoolMean"]),
+    )
+
+
+def online_metrics(initial, rows, label, budget=N_STEPS):
+    check(len(rows) == budget, f"{label}: unexpected trajectory length")
     selected, pools, actors, bests = [], [], [], []
     best = max(initial)
     for i, r in enumerate(rows, 1):
@@ -135,7 +165,7 @@ def aggregate(rows, fields):
     return out
 
 
-def export(source):
+def export(source, transfer=None):
     """Return a sanitized, deterministic in-memory export of the fixed archive."""
     tables = defaultdict(list)
     runs = []
@@ -213,21 +243,7 @@ def export(source):
                 rows = unpack(read_file(folder / "trajectory.csv"))
                 computed = online_metrics(scores, rows, label)
                 for r in rows:
-                    tables["trajectory"].append(
-                        dict(
-                            **record,
-                            step=int(r["step"]),
-                            score=numeric(r["score"]),
-                            probe=bit(r["probe"]),
-                            pairs=int(r["pairs"]),
-                            actor_pool=numeric(r["actor_pool"]),
-                            pool_this_round=numeric(r["pool_this_round"]),
-                            BSF=numeric(r["BSF"]),
-                            Mean=numeric(r["Mean"]),
-                            Top10=numeric(r["Top10"]) if r["Top10"] else None,
-                            PoolMean=numeric(r["PoolMean"]),
-                        )
-                    )
+                    tables["trajectory"].append(online_row(record, r))
                 trace_count += len(list((folder / "rounds").glob("*.json")))
                 checkpoint = folder / "last.pt"
                 if task == "catechol" and checkpoint.is_file():
@@ -270,11 +286,230 @@ def export(source):
         archive="A-Result",
         label_source="directory names",
         runs=runs,
-        comparisons="Per-seed metrics and group means and sample SDs checked against the archive.",
         files={k: dict(rows=len(tables[k[:-4]]), sha256=sha(b)) for k, b in sorted(files.items())},
     )
     files["manifest.json"] = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
+    return add_transfer(files, transfer) if transfer else files
+
+
+def transfer_metrics(rows, observations, scale, label):
+    """Derive the finite-table metrics from the observations and scoring scale."""
+    opt, span, q95 = (numeric(scale[k]) for k in ("opt", "span", "q95"))
+    check(span > 0, f"{label}: invalid objective range")
+    hits = 0
+    regret = []
+    extra = {}
+    for i, (row, obs) in enumerate(zip(rows, observations, strict=True), 1):
+        score = numeric(row["score"])
+        check(
+            int(obs["step"]) == i and numeric(obs["y"]) == score, f"{label}: incorrect observation at {i}"
+        )
+        best = numeric(row["BSF"])
+        regret.append((opt - best) / span)
+        hits += score >= q95
+        extra = dict(Regret=regret[-1], Top5Rate=hits / i)
+        if scale["raw_min"] is not None:
+            extra["RawBest"] = scale["raw_min"] + best * scale["raw_span"]
+        compare(extra, obs, f"{label} step {i}")
+    return dict(
+        Regret=extra["Regret"],
+        RegretAUC=stats.fmean(regret),
+        Top5Rate=extra["Top5Rate"],
+        RegretAt25=regret[24],
+        RegretAt50=regret[49],
+        RegretAt100=regret[99] if len(rows) == 100 else None,
+        RawBest=extra.get("RawBest"),
+        OnlineCalls=len(rows),
+        Probes=sum(bit(row["probe"]) for row in rows),
+    )
+
+
+def transfer_summary(rows):
+    fields = [k for k in TRANSFER_FIELDS if rows[0][k] is not None]
+    values = aggregate(rows, fields)
+    return {key: values.get(key) for f in TRANSFER_FIELDS for key in (f, f + "_sd")}
+
+
+def add_transfer(files, source):
+    """Append one E3 group per task. Shards may have different seed counts."""
+    manifest = json.loads(files["manifest.json"])
+    tables = defaultdict(list)
+    for name in ("initial", "trajectory", "per_seed", "summary", "source_files"):
+        tables[name] = unpack(files[name + ".csv"])
+
+    def read(path):
+        body = path.read_bytes()
+        relative = path.relative_to(source).as_posix()
+        tables["source_files"].append(dict(file="runs/runs/" + relative, sha256=sha(body)))
+        return body
+
+    for name, (task, _) in TRANSFER.items():
+        budget, n_init = BUDGETS[task]
+        records = {}
+        scale = None
+        base_cfg = None
+        shards = {}
+        for subdir in SHARDS[task]:
+            root = source / subdir
+            cfg = json.loads(read(root / "protocol.json"))
+            seeds = sorted(cfg.pop("seeds"))
+            cfg.pop("device", None)
+            check(
+                seeds and set(seeds) <= set(SEEDS) and len(seeds) == len(set(seeds)),
+                f"{subdir}: invalid seeds",
+            )
+            check(
+                cfg["task"] == task
+                and cfg["preset"] == "paper"
+                and not cfg["tiny"]
+                and (cfg["rounds"], cfg["initial"], cfg["pool"]) == (budget, n_init, 16),
+                f"{subdir}: unexpected protocol",
+            )
+            if base_cfg is None:
+                base_cfg = cfg
+            check(base_cfg == cfg, f"{subdir}: different shard settings")
+            check(
+                sorted(p.name for p in (root / "E3").glob("seed_*")) == [f"seed_{s:03d}" for s in seeds],
+                f"{subdir}: seed folders differ",
+            )
+            shards[subdir] = seeds
+            part = []
+            for seed in seeds:
+                label = f"{name} seed {seed}"
+                check(seed not in records, f"{label}: duplicate seed")
+                folder = root / "E3" / f"seed_{seed:03d}"
+                start = json.loads(read(folder / "initial.json"))
+                obs = json.loads(read(folder / "observations.json"))
+                current_scale = json.loads(read(folder / "offline_scale.json"))
+                if scale is None:
+                    scale = current_scale
+                check(scale == current_scale, f"{label}: different scale")
+                rows = unpack(read(folder / "trajectory.csv"))
+                check(len(start) == n_init and len(obs) == n_init + budget and obs[:n_init] == start, label)
+                rec = dict(run=name, seed=seed)
+                for j, o in enumerate(obs):
+                    step = max(0, j - n_init + 1)
+                    check(o["id"] == j and o["step"] == step and type(o["x"]) is int, label)
+                    item = dict(**rec, id=j, step=step, point_id=o["x"], y=numeric(o["y"]))
+                    if not step:
+                        tables["initial"].append(dict(**rec, id=j, y=item["y"]))
+                    row = rows[step - 1] if step else {}
+                    for k in ("Regret", "Top5Rate", "RawBest"):
+                        item[k] = numeric(row[k]) if k in row else None
+                    tables["transfer_observations"].append(item)
+                initial = [numeric(o["y"]) for o in start]
+                online = online_metrics(initial, rows, label, budget)
+                online_values = dict(**rec, **online)
+                tables["per_seed"].append(online_values)
+                extra = transfer_metrics(rows, tables["transfer_observations"][-budget:], scale, label)
+                metrics = json.loads(read(folder / "metrics.json"))
+                values = dict(**online, **extra)
+                compare({k: v for k, v in values.items() if v is not None}, metrics, label)
+                part.append(values)
+                records[seed] = dict(**rec, shard=subdir, **values)
+                prior = {o["x"] for o in start}
+                check(len(prior) == n_init, f"{label}: repeated starting point")
+                expected = [f"{i:04d}.json" for i in range(1, budget + 1)]
+                check(sorted(p.name for p in (folder / "rounds").glob("*.json")) == expected, label)
+                for step, row in enumerate(rows, 1):
+                    tables["trajectory"].append(online_row(rec, row))
+                    detail = json.loads(read(folder / "rounds" / expected[step - 1]))
+                    candidates = detail["candidates"]
+                    ids = [c["x"] for c in candidates]
+                    ix = detail["selected_index"]
+                    selected = obs[n_init + step - 1]
+                    check(
+                        detail["step"] == step
+                        and detail["observation"] == selected
+                        and bit(detail["probe"]) == bit(row["probe"])
+                        and len(detail["pairs"]) == int(row["pairs"]),
+                        f"{label}: step {step}",
+                    )
+                    origins = [c["origin"] for c in candidates]
+                    check(
+                        len(ids) == len(set(ids)) == 16
+                        and not prior.intersection(ids)
+                        and 0 <= ix < 16
+                        and ids[ix] == selected["x"]
+                        and [i for i, c in enumerate(candidates) if c["selected"]] == [ix]
+                        and origins.count("test") == bit(row["probe"])
+                        and (origins[ix] == "test") == bool(bit(row["probe"])),
+                        f"{label}: pool {step}",
+                    )
+                    prior.add(ids[ix])
+                    tables["transfer_pools"].append(
+                        dict(
+                            **rec,
+                            step=step,
+                            selected_index=ix,
+                            origins="".join({"free": "F", "guided": "G", "test": "T"}[x] for x in origins),
+                            **{f"x{i}": x for i, x in enumerate(ids)},
+                        )
+                    )
+            (report,) = unpack(read(root / "comparison.csv"))
+            check(report["method"] == "E3" and int(report["n"]) == len(seeds), subdir)
+            compare({k: v for k, v in transfer_summary(part).items() if v is not None}, report, subdir)
+        check(sorted(records) == list(SEEDS), f"{name}: missing seeds")
+        results = [records[s] for s in SEEDS]
+        info = dict(run=name, task=task, method="E3")
+        tables["summary"].append(dict(**info, n=len(results), **aggregate(results, ONLINE)))
+        tables["transfer_per_seed"].extend(results)
+        tables["transfer_summary"].append(dict(**info, n=len(results), **transfer_summary(results)))
+        manifest["runs"].append(
+            dict(
+                **info,
+                protocol_model_family=base_cfg["architecture"],
+                seeds=len(results),
+                initial_per_seed=n_init,
+                online_steps_per_seed=budget,
+                offline_draws_per_seed=0,
+                archived_round_json_count=len(results) * budget,
+                source_shards=shards,
+                data_sha256=base_cfg["data_sha256"],
+                scale=scale,
+            )
+        )
+
+    manifest.update(
+        schema=2,
+        archive=["A-Result", "runs/runs"],
+        label_source="Archive directory names and task_E3 for combined transfer shards",
+    )
+    manifest.pop("comparisons", None)
+    for name, rows in tables.items():
+        filename = name + ".csv"
+        files[filename] = pack(rows)
+        manifest["files"][filename] = dict(rows=len(rows), sha256=sha(files[filename]))
+    files["manifest.json"] = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
     return files
+
+
+def verify_transfer(rows, obs, pools, initial, meta, label):
+    n_init = len(initial)
+    check(len(obs) == n_init + len(rows) and len(pools) == len(rows), label)
+    check([int(o["id"]) for o in obs] == list(range(len(obs))), label)
+    check([int(o["step"]) for o in obs[:n_init]] == [0] * n_init, label)
+    check([numeric(o["y"]) for o in obs[:n_init]] == initial, label)
+    prior = {int(o["point_id"]) for o in obs[:n_init]}
+    check(len(prior) == n_init, label)
+    for i, (o, p, r) in enumerate(zip(obs[n_init:], pools, rows, strict=True), 1):
+        ids = [int(p[f"x{k}"]) for k in range(16)]
+        ix = int(p["selected_index"])
+        origins = p["origins"]
+        check(
+            len(set(ids)) == 16
+            and not prior.intersection(ids)
+            and int(p["step"]) == i
+            and 0 <= ix < 16
+            and ids[ix] == int(o["point_id"])
+            and len(origins) == 16
+            and set(origins) <= set("FGT")
+            and origins.count("T") == bit(r["probe"])
+            and (origins[ix] == "T") == bool(bit(r["probe"])),
+            f"{label} step {i}",
+        )
+        prior.add(ids[ix])
+    return transfer_metrics(rows, obs[n_init:], meta["scale"], label)
 
 
 def verify(files):
@@ -300,16 +535,37 @@ def verify(files):
     scores = grouped("per_seed")
     actor_scores = grouped("actor_per_seed")
     ref = {r["file"]: r["sha256"] for r in tables["source_files"]}
+    groups = dict(GROUPS)
+    runs = {row["run"]: row for row in manifest["runs"]}
+    if manifest["schema"] == 2:
+        groups.update(TRANSFER)
+        observations = grouped("transfer_observations")
+        candidate_pools = grouped("transfer_pools")
+        per_transfer = grouped("transfer_per_seed")
+        transfer_cards = {row["run"]: row for row in tables["transfer_summary"]}
+        check(
+            len(tables["transfer_summary"]) == 4 and set(transfer_cards) == set(TRANSFER),
+            "Missing transfer task",
+        )
+    check(set(runs) == set(groups), "Unexpected groups")
     cards = tables["summary"] + tables["actor_summary"]
-    check(len(cards) == len(GROUPS) and {r["run"] for r in cards} == set(GROUPS), "Unexpected runs")
-    for name, (task, method) in GROUPS.items():
+    check(len(cards) == len(groups) and {r["run"] for r in cards} == set(groups), "Unexpected runs")
+    for name, (task, method) in groups.items():
+        budget, n_init = BUDGETS.get(task, (N_STEPS, N_INIT))
+        meta = runs[name]
+        check(
+            meta["seeds"] == len(SEEDS)
+            and meta["initial_per_seed"] == n_init
+            and meta["online_steps_per_seed"] == (0 if method.startswith("E13_") else budget),
+            name,
+        )
         is_actor = method.startswith("E13_")
         metrics = []
         for seed in SEEDS:
             key = name, seed
             label = f"{name} seed {seed}"
             obs = initial.pop(key)
-            check([int(r["id"]) for r in obs] == list(range(N_INIT)), label)
+            check([int(r["id"]) for r in obs] == list(range(n_init)), label)
             if is_actor:
                 (record,) = checkpoints.pop(key)
                 best = numeric(record["training_best"])
@@ -320,21 +576,32 @@ def verify(files):
                 computed = actor_metrics(samples.pop(key), best, label)
                 (prior,) = actor_scores.pop(key)
             else:
-                computed = online_metrics([numeric(r["y"]) for r in obs], traces.pop(key), label)
+                start = [numeric(r["y"]) for r in obs]
+                series = traces.pop(key)
+                computed = online_metrics(start, series, label, budget)
+                if name in TRANSFER:
+                    extended = verify_transfer(
+                        series, observations.pop(key), candidate_pools.pop(key), start, meta, label
+                    )
+                    computed.update(extended)
+                    (trow,) = per_transfer.pop(key)
+                    check(seed in meta["source_shards"][trow["shard"]], label)
+                    compare(computed, trow, label)
                 (prior,) = scores.pop(key)
-            compare(computed, prior, label)
+            compare({k: computed[k] for k in (ACTOR if is_actor else ONLINE)}, prior, label)
             metrics.append(computed)
+        if name in TRANSFER:
+            summary = transfer_cards[name]
+            check(
+                (summary["task"], summary["method"], int(summary["n"])) == (task, method, len(SEEDS)), name
+            )
+            compare(transfer_summary(metrics), summary, name)
         report = next(r for r in cards if r["run"] == name)
         check((report["task"], report["method"], int(report["n"])) == (task, method, len(SEEDS)), name)
         compare(aggregate(metrics, ACTOR if is_actor else ONLINE), report, name)
     check(not any([initial, traces, samples, checkpoints, scores, actor_scores]), "Extra seed records")
-    print("Verified 16 groups, 320 seed records, 24,000 online steps and 20,480 offline draws.")
-    for row in manifest["runs"]:
-        if row["run"].startswith("B2_") and row["protocol_model_family"] != "qwen3":
-            print(f"Provenance note: {row['run']} records {row['protocol_model_family']} in its protocol.")
-    conflicts = [r for r in tables["checkpoints"] if not bit(r["matches_expected"])]
-    if conflicts:
-        print(f"Provenance note: {len(conflicts)} E13 source labels need review. See checkpoints.csv.")
+    if manifest["schema"] == 2:
+        check(not any([observations, candidate_pools, per_transfer]), "Extra transfer rows")
 
 
 def main():
@@ -344,17 +611,19 @@ def main():
     parser.add_argument(
         "--verify", action="store_true", help="Check the published CSVs and recompute metrics"
     )
+    parser.add_argument("--transfer", type=Path, help="Directory containing the four finite-task runs")
     args = parser.parse_args()
     if args.verify:
-        if args.destination is not None:
+        if args.destination is not None or args.transfer is not None:
             parser.error("Expected only the release directory after --verify")
         files = {p.name: p.read_bytes().replace(b"\r\n", b"\n") for p in args.source.glob("*.csv")}
         files["manifest.json"] = (args.source / "manifest.json").read_bytes()
         verify(files)
+        print(f"Loaded {len(json.loads(files['manifest.json'])['runs'])} experiment groups.")
     else:
         if args.destination is None or args.destination.exists():
             parser.error("Supply a new destination directory")
-        files = export(args.source)
+        files = export(args.source, args.transfer)
         verify(files)
         args.destination.mkdir(parents=True, exist_ok=False)
         for name, body in files.items():

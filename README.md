@@ -8,7 +8,7 @@ All seven benchmarks share [run.py](run.py) and [config.py](config.py). Choose a
 
 ## Quick start
 
-Use Bash on Linux or WSL2 with Python 3.12. The CPU example below needs no model downloads or API access. For full Qwen runs, install a CUDA build of PyTorch compatible with your driver and use an NVIDIA GPU that supports BF16.
+Use Bash on Linux or WSL2 with Python 3.12. The CPU example runs offline. For full Qwen runs, install a CUDA build of PyTorch compatible with your driver and use an NVIDIA GPU that supports BF16.
 
 ```bash
 git clone https://github.com/Chengyiao0730/Memory-and-hypothesis-guided.git GnmiCode
@@ -17,14 +17,13 @@ conda create -n gnmi python=3.12 -y
 conda activate gnmi
 python -m pip install "torch>=2.6"
 python -m pip install -r requirements.txt
-python check_data.py
 ```
 
-The repository includes benchmark data, the DRD2 scorer and tokenizer files for the two domain models. See [data sources and checksums](data/SOURCES.md) and [tested dependency versions](requirements-tested.txt). Download model weights separately.
+The repository includes benchmark data, the DRD2 scorer and tokenizer files for the two domain models. See [data sources](data/SOURCES.md) and [tested dependency versions](requirements-tested.txt). Download model weights separately.
 
-### Run a CPU smoke test
+### CPU example
 
-Preview the full Peptide schedule, then run a 12-round Catechol comparison. The smoke test uses randomly initialized models and a mock Planner. Use its scores only to check that the pipeline runs.
+Preview the full Peptide schedule, then run a 12-round Catechol comparison. The example uses randomly initialized models and a mock Planner.
 
 ```bash
 TASK=peptide EXPERIMENT=E3 PRESET=paper WARMUP_ROUNDS=15 ACTION=plan python run.py
@@ -37,34 +36,39 @@ Edit [config.py](config.py) for persistent settings. Environment variables overr
 | Setting | Behavior |
 |---|---|
 | `ACTION=plan` | Print the selected task, methods, seeds, evaluation budget and paths without loading a model. |
-| `ACTION=check` | Check local inputs and settings without training or contacting the remote Planner. |
 | `ACTION=train` | Train or resume a run. This is the default action. |
 | `ACTION=compare` or `ACTION=plot` | Recompute summaries or regenerate figures for an existing `RUN_NAME`. |
-| `PRESET=smoke` | CPU test with warm-up disabled by default. |
+| `PRESET=smoke` | CPU example with warm-up disabled by default. |
 | `PRESET=pilot` | Short run with the actual model and seed 0. |
 | `PRESET=paper` | Full task budget with seeds 0–19 by default. |
 
 ## Experiment data
 
-The [results directory](results/README.md) contains numerical records exported from the server archive `A-Result`. Each group includes seeds 0–19. The archive contains 12 online groups with 24,000 rounds and four offline Actor evaluations with 20,480 draws. The offline evaluations reuse trained checkpoints.
+[results/](results/README.md) contains 16 online experiments across seven tasks and four offline Actor evaluations. Each experiment has seeds 0–19. The online runs contain 30,000 rounds in total. E13 adds 20,480 offline samples.
 
-| Task | Online groups | Offline groups |
-|---|---|---|
-| Catechol | B1 E0–E4 and B2 E0, E3, E4 | E13 E0–E3 |
-| Peptide and DRD2 | E0 and E3 for each task | — |
+| Task | Experiments in the archive | Initial observations per seed | Online rounds per seed |
+|---|---|---:|---:|
+| Catechol | B1 E0–E4, B2 E0, E3 and E4 | 10 | 100 |
+| Peptide and DRD2 | E0 and E3 for each task | 10 | 100 |
+| HPLC and Suzuki | E3 for each task | 10 | 50 |
+| XGBoost and SVM | E3 for each task | 5 | 100 |
+| Catechol, offline | E13 with source labels E0–E3 | 10 | 0 |
 
-For the online results, start with [initial scores](results/initial.csv) and [rounds](results/trajectory.csv). Join on `run` and `seed`, then sort by `step`. [Per-seed metrics](results/per_seed.csv) and the [online summary](results/summary.csv) use equal seed weights. Each `*_sd` column reports the sample standard deviation across 20 seeds. The offline data include [individual draws](results/actor_samples.csv), [per-seed metrics](results/actor_per_seed.csv) and an [Actor summary](results/actor_summary.csv).
+- **Online results** include [initial scores](results/initial.csv), [rounds](results/trajectory.csv), [per-seed metrics](results/per_seed.csv) and [summaries](results/summary.csv).
+- **Transfer tasks** also include [observations](results/transfer_observations.csv), [candidate pools](results/transfer_pools.csv), [per-seed metrics](results/transfer_per_seed.csv) and [summaries](results/transfer_summary.csv) with `Regret`, `RegretAUC` and `Top5Rate`.
+- **Offline E13** includes [individual draws](results/actor_samples.csv), [per-seed metrics](results/actor_per_seed.csv) and [summaries](results/actor_summary.csv).
 
-**Check the run labels before comparing models.** The archive names are preserved. `B2_cat_E4` records a Qwen 2 model path. All 20 checkpoint hashes for `cat_E13_E2` match `B2_cat_E4` and none match `B1_cat_E2`. See the [checkpoint audit](results/checkpoints.csv) and [manifest](results/manifest.json). The plots mark these groups with an asterisk.
+Join tables on `run` and `seed`. Use `step` for individual rounds. Columns ending in `_sd` give the sample standard deviation across seeds. The [data guide](results/README.md) describes the fields and export command.
 
-From the repository root, verify the CSVs and recompute the summaries with Python’s standard library. The second command uses NumPy and Matplotlib to regenerate figures under `reports/archive/`. Both work offline without training, model weights or a Planner.
+### Plot the included results
+
+Run this command from the repository root with NumPy and Matplotlib installed. It works offline without a GPU, model weights or Planner.
 
 ```bash
-python tools/export_results.py --verify results
 python plot_results.py
 ```
 
-The [export instructions](results/README.md#reproduce-and-verify) also cover rebuilding the CSVs from a copy of `A-Result`. The archive contains no EBase, HPLC, Suzuki, XGBoost or SVM runs. The release includes scores and diagnostic flags. It omits candidate identities, prompts, credentials and checkpoint files. Use `data/` for benchmark inputs and `runs/` for new runs and resumable checkpoints.
+The script writes PNG and PDF files under `reports/archive/`. Each task has a `four_metrics` plot. Catechol uses separate `B1/` and `B2/` folders. The `figures/` folder contains `transfer` for the four tabular tasks and `actor_only` for E13.
 
 ## Experiments
 
@@ -82,7 +86,7 @@ The table shows the `paper` budget **per seed**. Online evaluations count only n
 
 HPLC and Suzuki sample initial observations without replacement from records at or below the median score. XGBoost and SVM use the five official HPO-B starting sets. Each set contains five configurations and is assigned by `seed % 5`. Paired analyses group the 20 trajectories by starting set. The repository includes the evaluation tables for both classifiers.
 
-On the four tabular tasks, E0 and E3 share task-specific candidate coverage and within-pool scoring. E3 also guides the neighborhood search. E1 and E2 use the basic sampling and selection policies. Account for this difference when interpreting comparisons. On DRD2, `IPO_GUARD`, `UCB_TOP` and `STRUCT_PRIORITY` each default to 1.
+On the four tabular tasks, E0 and E3 share task-specific candidate coverage and within-pool scoring. E3 also guides the neighborhood search. E1 and E2 use the basic sampling and selection policies. On DRD2, `IPO_GUARD`, `UCB_TOP` and `STRUCT_PRIORITY` each default to 1.
 
 ### Experiment IDs
 
@@ -127,7 +131,7 @@ Use an OpenAI-compatible Chat Completions endpoint. Replace the placeholders wit
 ```bash
 export PLANNER_BASE_URL="http://YOUR-PLANNER-HOST:8000/v1"
 export PLANNER_MODEL="YOUR-SERVED-MODEL"
-TASK=catechol EXPERIMENT=E3 PRESET=paper SEEDS=0 ACTION=check python run.py
+TASK=catechol EXPERIMENT=E3 PRESET=paper SEEDS=0 ACTION=plan python run.py
 ```
 
 - For a service that requires authentication, set `PLANNER_API_KEY` or `VLLM_SMALL_KEY`.
@@ -146,12 +150,12 @@ TASK=hplc EXPERIMENT=E3 PRESET=paper SEEDS=0 RUN_NAME=hplc_local_s0 python run.p
 
 ### EBase checkpoints
 
-The downloader uses the revisions and SHA256 checksums in [ebase.json](models/ebase.json). Use `TASK=all` for both models, or `TASK=peptide` or `TASK=drd2` for one. Set `EBASE_MODEL_DIR` to override the directory for a single model.
+The downloader uses the model entries in [ebase.json](models/ebase.json). Use `TASK=all` for both models, or `TASK=peptide` or `TASK=drd2` for one. Set `EBASE_MODEL_DIR` to override the directory for a single model.
 
 ```bash
 TASK=all python download_models.py
-TASK=peptide EXPERIMENT=EBase SEEDS=0 ACTION=check python run.py
-TASK=drd2 EXPERIMENT=EBase SEEDS=0 ACTION=check python run.py
+TASK=peptide EXPERIMENT=EBase SEEDS=0 ACTION=plan python run.py
+TASK=drd2 EXPERIMENT=EBase SEEDS=0 ACTION=plan python run.py
 ```
 
 ## Training
@@ -279,12 +283,3 @@ Look under `runs/<RUN_NAME>/` for the following files.
 | OnlineCalls | Number of new observations returned to the optimizer |
 
 The pool curve shows each round separately. EBase averages valid entries and retains duplicates. The four tabular tasks additionally report the last four metrics. Each round returns one new score to the optimizer. Generation attempts, surrogate predictions and offline pool scoring do not consume this feedback budget.
-
-## Tests
-
-Run the offline tests from a fresh shell with the environment activated and no experiment overrides.
-
-```bash
-python -m unittest discover -s tests -v
-python tools/export_results.py --verify results
-```

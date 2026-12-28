@@ -1,53 +1,63 @@
-# Numerical experiment records
+# Experiment data
 
-These records come from the archived `A-Result` directories. The `run` column preserves each directory name. Join seed-level records on `(run, seed)`. Each group contains seeds 0–19. Offline evaluations reuse training runs and do not count as additional optimization runs.
+This directory contains UTF-8 CSV files for 16 online experiments and four offline Actor evaluations. Each group has 20 seeds numbered 0–19. Use `run` and `seed` as the experiment key, with `step` for rounds or `index` for offline draws.
 
-| Task | Online groups | Offline evaluations |
-| --- | --- | --- |
-| Catechol | `B1_cat_E0` through `B1_cat_E4`, `B2_cat_E0`, `B2_cat_E3`, `B2_cat_E4` | `cat_E13_E0` through `cat_E13_E3` |
-| DRD2 | `drd2_E0`, `drd2_E3` | — |
-| Peptide | `pep_E0_all`, `pep_E3_all` | — |
+[English guide](../README.md#experiment-data) · [中文指南](../README.zh-CN.md#实验原始数据)
 
-The archive contained no separate EBase, HPLC, Suzuki, SVM or XGBoost results. This release contains numerical observations and diagnostic flags. It omits candidate identities, text, model weights, API logs and machine-specific configuration.
-
-## Reproduce and verify
-
-From the project root, run the following with Python 3.10 or later. No model, GPU or additional packages are needed.
-
-```bash
-python tools/export_results.py --verify results
-```
-
-The verifier checks the hashes and row counts in [manifest.json](manifest.json), recomputes the metrics from the numeric records and checks each group mean and sample standard deviation. The exporter additionally compares the reconstructed metrics against the archived `metrics.json` and `comparison.csv` files. CSVs use UTF-8 and LF line endings.
-
-To rebuild the data from a private copy of the original archive, supply its root and a new destination directory.
-
-```bash
-python tools/export_results.py /path/to/A-Result ./results-rebuilt
-```
-
-## Files and metrics
+## Online experiments
 
 | File | Rows | Contents |
-| --- | ---: | --- |
-| [initial.csv](initial.csv) | 3,200 | Ten starting scores `y` per seed per group, in order by `id`. Offline groups repeat their starting scores. |
-| [trajectory.csv](trajectory.csv) | 24,000 | One row per online step, numbered 1–100. `score` is the selected observation, `probe` indicates a hypothesis test and `pairs` counts preference pairs. |
-| [per_seed.csv](per_seed.csv) | 240 | Final online metrics for individual seeds. |
-| [summary.csv](summary.csv) | 12 | Online group means and sample standard deviations. |
-| [actor_samples.csv](actor_samples.csv) | 20,480 | Offline draws with scores `y` and binary flags, indexed 0–255 for each seed. |
-| [actor_per_seed.csv](actor_per_seed.csv) | 80 | Offline metrics for individual seeds. |
-| [actor_summary.csv](actor_summary.csv) | 4 | Offline group means and sample standard deviations. |
-| [checkpoints.csv](checkpoints.csv) | 80 | Evaluation seed, training best, source hash and corresponding archived training run. |
-| [source_files.csv](source_files.csv) | 1,192 | Archive-relative names and SHA-256 digests of the source files used for the export. Checkpoints were hashed as bytes. |
+|---|---:|---|
+| [initial.csv](initial.csv) | 3,800 | Initial scores in observation order, including the initial scores copied into E13 runs |
+| [trajectory.csv](trajectory.csv) | 30,000 | Selected score, probe flag, preference pair count, pool scores and cumulative metrics by round |
+| [per_seed.csv](per_seed.csv) | 320 | Final metrics for each online run and seed |
+| [summary.csv](summary.csv) | 16 | Means and sample standard deviations across seeds |
 
-**Online metrics.** `BSF` includes the ten initial observations and all selections so far. `Mean` and `Top10` use only online selections. `Top10` stays blank until ten selections exist. `BSF_AUC` averages BSF over steps 1–100. `pool_this_round` is the recorded mean score of the full candidate pool. `actor_pool` excludes dedicated test candidates. `PoolMean` and `ActorPoolMean` average those round-level values over time.
+`BSF` includes initialization. `Mean` and `Top10` use only new selections. `Top10` starts at round 10. `BSF_AUC` averages BSF over the online rounds. `pool_this_round` includes every candidate in the round and `actor_pool` excludes dedicated hypothesis tests. `PoolMean` and `ActorPoolMean` average those round scores. Columns ending in `_sd` use the sample standard deviation across seeds.
 
-**Offline metrics.** `ActorMean`, `ActorTop10` and `ActorBest` summarize all 256 scores, including duplicates. `UniqueRate` is the fraction marked as a first occurrence (`first`). `NovelRate` is the fraction absent from the training observations (`novel`). `BeatTrainingBestRate` is the fraction scoring strictly above the archived training best. The numeric data retain the original identity-based flags and pool means. Rechecking identities or rescoring candidates would require the private source records.
+## Transfer tasks
 
-**Aggregation.** Each seed contributes equally. Columns ending in `_sd` use the sample standard deviation across 20 seeds, with divisor 19.
+| Run | Source folders | Initial points | Rounds per seed |
+|---|---|---:|---:|
+| `hplc_E3` | `hplc_v2` | 10 | 50 |
+| `suzuki_E3` | `suzuki_v2` | 10 | 50 |
+| `xgboost_E3` | `xgboost_v3_g0`, `xgboost_v3_g1` | 5 | 100 |
+| `svm_E3` | `svm_v4_g0`, `svm_v4_g1` | 5 | 100 |
 
-## Provenance checks
+| File | Rows | Contents |
+|---|---:|---|
+| [transfer_observations.csv](transfer_observations.csv) | 6,600 | Initial points at step 0 and one selected point per subsequent step, with objective `y` and cumulative metrics |
+| [transfer_pools.csv](transfer_pools.csv) | 6,000 | Ordered candidate IDs `x0` through `x15`, branch codes and the zero-based selected index |
+| [transfer_per_seed.csv](transfer_per_seed.csv) | 80 | Source shard and final metrics per seed |
+| [transfer_summary.csv](transfer_summary.csv) | 4 | Common and task-specific metrics aggregated over 20 equally weighted seeds |
 
-- All 240 online trajectories include 100 steps. The archive lacks per-round JSON for `B2_cat_E0` and `B2_cat_E3`, so the export uses the complete trajectory CSVs for all groups.
-- `B2_cat_E4` records a Qwen 2 family model path in its protocol. The other two B2 protocols record Qwen 3. The manifest records the protocol family separately from each directory label.
-- For `cat_E13_E2`, all 20 archived checkpoint hashes match the corresponding seeds under `B2_cat_E4`. None match `B1_cat_E2`. The other three E13 groups match all 20 corresponding B1 checkpoints. See [checkpoints.csv](checkpoints.csv) before attributing these measurements to a particular model or training method.
+The pool columns and `point_id` use the zero-based domain indices in [tasks/table.py](../tasks/table.py). Position `i` in `origins` corresponds to `xi`. The codes are `F` for free exploration, `G` for guided generation and `T` for a hypothesis test.
+
+`Regret` is the difference between the table maximum and BSF divided by the table range. `RegretAUC` averages regret across online rounds. `Top5Rate` is the fraction of online scores at or above the table's 95th percentile. `RawBest` gives the best score on the original HPO-B scale. Fields that do not apply to a task are empty. The scales and shard membership are in [manifest.json](manifest.json).
+
+## Offline Actor evaluation
+
+| File | Rows | Contents |
+|---|---:|---|
+| [actor_samples.csv](actor_samples.csv) | 20,480 | Scores and flags for 256 draws per seed, indexed 0–255 |
+| [actor_per_seed.csv](actor_per_seed.csv) | 80 | Offline metrics per seed |
+| [actor_summary.csv](actor_summary.csv) | 4 | Offline means and sample standard deviations |
+| [checkpoints.csv](checkpoints.csv) | 80 | Training checkpoint metadata and evaluation seeds |
+
+`ActorMean`, `ActorTop10` and `ActorBest` include repeated draws. `UniqueRate` counts first occurrences. `NovelRate` counts draws absent from training observations. `BeatTrainingBestRate` counts scores strictly above the training best. All three rates use 256 draws as the denominator.
+
+## Usage
+
+From the repository root, generate the figures from the included CSVs.
+
+```bash
+python plot_results.py
+```
+
+To export a new copy from the two source directories, choose an unused destination. The script uses Python 3.10 or later.
+
+```bash
+python tools/export_results.py /path/to/A-Result ./results-rebuilt --transfer /path/to/runs/runs
+```
+
+`A-Result` supplies the Catechol, Peptide, DRD2 and E13 records. The online data for these tasks come from the 100-step trajectory CSVs, including `B2_cat_E0` and `B2_cat_E3`, whose source folders contain no per-round JSON. The four transfer tasks use the folders listed above. [source_files.csv](source_files.csv) lists the relative source paths.

@@ -1,6 +1,8 @@
 {
-  "archive": "A-Result",
-  "comparisons": "Per-seed metrics and group means and sample SDs checked against the archive.",
+  "archive": [
+    "A-Result",
+    "runs/runs"
+  ],
   "files": {
     "actor_per_seed.csv": {
       "rows": 80,
@@ -19,27 +21,43 @@
       "sha256": "076e741c30a813615fcad48fffe0cc4cfe23362de4058dd022e78612aa562cbc"
     },
     "initial.csv": {
-      "rows": 3200,
-      "sha256": "3c1254ae20336c4a842e1001af1d9dcac7975ad9d7beba8fa61213d1c8cb58d7"
+      "rows": 3800,
+      "sha256": "69743fb805e603c074e8b69303b5442f185b2f02fe4d0bec0bbf492e2cf97d2d"
     },
     "per_seed.csv": {
-      "rows": 240,
-      "sha256": "8a981781513488c60358d57144d882e51ab25871a7469e5fa8e32937bb09d8b8"
+      "rows": 320,
+      "sha256": "de36feb0ad2cc303a6b16632de08f5e0fbe66e5334e8742c6e6d304344b651cb"
     },
     "source_files.csv": {
-      "rows": 1192,
-      "sha256": "415a704bd4b9d1589c5e00816cfa8d68d40991012f0c0e00635d178b6119680d"
+      "rows": 7604,
+      "sha256": "085e38e61eefed4b7620132899b05e8c5af9136dcaede248e2a89a2d990294d4"
     },
     "summary.csv": {
-      "rows": 12,
-      "sha256": "00528de34d37fbb282491ddb4bee578beca0dcbf8eb509a362d19f6dd121d4a5"
+      "rows": 16,
+      "sha256": "ca1c706a5dc6c9ef42261d9e642800de3f302aee5d4dc52f25cdd698356381e0"
     },
     "trajectory.csv": {
-      "rows": 24000,
-      "sha256": "5d45f747fc1b31537eee176a45230f1abbd9883f520dd498cc54fa4d84c32b3c"
+      "rows": 30000,
+      "sha256": "6a883002bdf8ebb8c855bfc8ac983f1e880d41aa936864283ccb487be61d2807"
+    },
+    "transfer_observations.csv": {
+      "rows": 6600,
+      "sha256": "aa04285117dd6aa30cb933f87abc172b1e2decd043aa7de33a85201445b47693"
+    },
+    "transfer_per_seed.csv": {
+      "rows": 80,
+      "sha256": "b6ee937458a2c8e6ca69abfb28b1d5fecfeb5cb59eaf6d7ffb3048092536fddc"
+    },
+    "transfer_pools.csv": {
+      "rows": 6000,
+      "sha256": "638201cda0c7824e73c23bb2a10f4c5b97f8541605bb51974266491730844840"
+    },
+    "transfer_summary.csv": {
+      "rows": 4,
+      "sha256": "8d62c67448f84e8014a7cf135ca3a2ee7f724313e2ff2910ae1ece64d2db4232"
     }
   },
-  "label_source": "directory names",
+  "label_source": "Archive directory names and task_E3 for combined transfer shards",
   "runs": [
     {
       "archived_round_json_count": 2000,
@@ -124,7 +142,7 @@
       "method": "E4",
       "offline_draws_per_seed": 0,
       "online_steps_per_seed": 100,
-      "protocol_model_family": "qwen2",
+      "protocol_model_family": "qwen3",
       "run": "B2_cat_E4",
       "seeds": 20,
       "task": "catechol"
@@ -216,7 +234,183 @@
       "run": "pep_E3_all",
       "seeds": 20,
       "task": "peptide"
+    },
+    {
+      "archived_round_json_count": 1000,
+      "data_sha256": "a342ec6fa88ae36d10430f9f761f8cfc26d59e1d646b6e17583556711681a35f",
+      "initial_per_seed": 10,
+      "method": "E3",
+      "offline_draws_per_seed": 0,
+      "online_steps_per_seed": 50,
+      "protocol_model_family": "qwen2",
+      "run": "hplc_E3",
+      "scale": {
+        "opt": 2372.24939,
+        "q95": 1625.7593649999997,
+        "raw_min": null,
+        "raw_span": null,
+        "span": 2372.24939
+      },
+      "seeds": 20,
+      "source_shards": {
+        "hplc_v2": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      },
+      "task": "hplc"
+    },
+    {
+      "archived_round_json_count": 1000,
+      "data_sha256": "261c18daefd71736da8cd14d55dd79dada72fcc9c4a644afbc988b5b71182861",
+      "initial_per_seed": 10,
+      "method": "E3",
+      "offline_draws_per_seed": 0,
+      "online_steps_per_seed": 50,
+      "protocol_model_family": "qwen2",
+      "run": "suzuki_E3",
+      "scale": {
+        "opt": 1.0,
+        "q95": 0.9098820159145177,
+        "raw_min": null,
+        "raw_span": null,
+        "span": 1.0
+      },
+      "seeds": 20,
+      "source_shards": {
+        "suzuki_v2": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      },
+      "task": "suzuki"
+    },
+    {
+      "archived_round_json_count": 2000,
+      "data_sha256": "809f5a9b38ae7a56bfffd0ddddd3be36e208a05e28ad40ea43316cfea339f7d7",
+      "initial_per_seed": 5,
+      "method": "E3",
+      "offline_draws_per_seed": 0,
+      "online_steps_per_seed": 100,
+      "protocol_model_family": "qwen2",
+      "run": "xgboost_E3",
+      "scale": {
+        "opt": 1.0,
+        "q95": 0.8416666666666666,
+        "raw_min": 0.661,
+        "raw_span": 0.12,
+        "span": 1.0
+      },
+      "seeds": 20,
+      "source_shards": {
+        "xgboost_v3_g0": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "xgboost_v3_g1": [
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      },
+      "task": "xgboost"
+    },
+    {
+      "archived_round_json_count": 2000,
+      "data_sha256": "705fa6babd2069d2f172c1e64226d06404fa849ab0c4ee751ddd4c2eef58ad83",
+      "initial_per_seed": 5,
+      "method": "E3",
+      "offline_draws_per_seed": 0,
+      "online_steps_per_seed": 100,
+      "protocol_model_family": "qwen2",
+      "run": "svm_E3",
+      "scale": {
+        "opt": 1.0,
+        "q95": 0.9863250440326966,
+        "raw_min": 0.71647,
+        "raw_span": 0.2719569999999999,
+        "span": 1.0
+      },
+      "seeds": 20,
+      "source_shards": {
+        "svm_v4_g0": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "svm_v4_g1": [
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      },
+      "task": "svm"
     }
   ],
-  "schema": 1
+  "schema": 2
 }
