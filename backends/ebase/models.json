@@ -1,0 +1,68 @@
+{
+  "drd2": {
+    "files": {
+      "config.json": {
+        "sha256": "c71bed5ba8d2bebc44d177475a84327e8fc34ae44951eea8a7a65db289219a07",
+        "size": 788
+      },
+      "merges.txt": {
+        "sha256": "f3c1ac4d891b080195186fa7f70d75a96319a484bd61b4dac820aba6dc7e9b76",
+        "size": 24406
+      },
+      "pytorch_model.bin": {
+        "sha256": "740aa4e8b23807cc26571bf9c7498efbca44e3778048c9553d886adea50663dd",
+        "size": 350167145
+      },
+      "special_tokens_map.json": {
+        "sha256": "dfd7f38bbbe1f22c1f6e05db6241ad82176a9765d91b51b3fee3e3835e6ac75f",
+        "size": 435
+      },
+      "vocab.json": {
+        "sha256": "387c03ba10f20b1ca3e6147a8ff31fe559e73921f709a70b21b1e9b592804ed2",
+        "size": 40459
+      }
+    },
+    "repo": "entropy/gpt2_zinc_87m",
+    "revision": "f42a5a10e24c0350aeadb50865bd90a714d0b2bf",
+    "weight": "pytorch_model.bin"
+  },
+  "peptide": {
+    "files": {
+      "config.json": {
+        "sha256": "53b4be341da194eca8ce499e0bfd65764116dfead0fe4c46712fce90bf2d211e",
+        "size": 917
+      },
+      "generation_config.json": {
+        "sha256": "cf5945654d82f9311dc2770eed53b8ad8a1ea561b6c8b32b83426c11fe89aba0",
+        "size": 116
+      },
+      "merges.txt": {
+        "sha256": "964d048c386a1aa4d3f7a6fa3d5d7558e596b4c059b3424b626858225c092bc5",
+        "size": 313817
+      },
+      "model.safetensors": {
+        "sha256": "9bcbb408921d4631a3b79fcae6a1bf73ff6a72259ffaa1ebd8437b99c381fb21",
+        "size": 3096165928
+      },
+      "special_tokens_map.json": {
+        "sha256": "98412137ae43c77f8af52eb51b19c3536d3242cb55339167d841005fa94a23b7",
+        "size": 438
+      },
+      "tokenizer.json": {
+        "sha256": "fa9d7489441ee36e0befb4ef3957d7081f883b94efb815f71e338bcfe272ec36",
+        "size": 1822216
+      },
+      "tokenizer_config.json": {
+        "sha256": "6014c40e666b74bdc09f4ad131d35a12d107913bbe2f7616edec966d3423a048",
+        "size": 467
+      },
+      "vocab.json": {
+        "sha256": "e89bc0dccbaf4ffbf62771d04e72aa7217c2d7c16bc8e5a8c520597880de3c20",
+        "size": 655440
+      }
+    },
+    "repo": "aayush14/PeptideGPT_non_hemolytic",
+    "revision": "05f67a61cd4140e860314000c335689fd9f2c9e7",
+    "weight": "model.safetensors"
+  }
+}

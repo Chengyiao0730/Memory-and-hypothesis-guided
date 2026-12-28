@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+*.log
+*.pt
+*.tmp
+*.bin
+*.safetensors
+models/.cache/
+models/*/.cache/
+models/Qwen*/
+runs/
+logs/
+*.tar.gz
+*.zip
