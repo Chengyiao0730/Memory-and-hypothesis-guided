@@ -60,4 +60,4 @@ To export a new copy from the two source directories, choose an unused destinati
 python tools/export_results.py /path/to/A-Result ./results-rebuilt --transfer /path/to/runs/runs
 ```
 
-`A-Result` supplies the Catechol, Peptide, DRD2 and E13 records. The online data for these tasks come from the 100-step trajectory CSVs, including `B2_cat_E0` and `B2_cat_E3`, whose source folders contain no per-round JSON. The four transfer tasks use the folders listed above. [source_files.csv](source_files.csv) lists the relative source paths.
+`A-Result` supplies the Catechol, Peptide, DRD2 and E13 records. The online data for these tasks come from the 100-step trajectory CSVs. The four transfer tasks use the folders listed above. [source_files.csv](source_files.csv) lists the relative source paths.
