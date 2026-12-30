@@ -8,3 +8,4 @@ data/*.json -text
 models/** -text
 results/*.csv text eol=lf
 results/*.json text eol=lf
+hypotheses/**/hypotheses.json text eol=lf

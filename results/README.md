@@ -15,6 +15,12 @@ The UTF-8 CSV files contain trajectories for 16 online experiments, results for 
 
 `BSF` includes initialization. `Mean` and `Top10` use only new selections. `Top10` starts at round 10. `BSF_AUC` averages BSF over the online rounds. `pool_this_round` includes every candidate in the round and `actor_pool` excludes dedicated hypothesis tests. `PoolMean` and `ActorPoolMean` average those round scores. Columns ending in `_sd` use the sample standard deviation across seeds.
 
+## Hypothesis records
+
+The [hypotheses directory](../hypotheses/) contains 1,700 records across [B1_cat_E2](../hypotheses/B1_cat_E2/), [B1_cat_E3](../hypotheses/B1_cat_E3/), [B1_cat_E4](../hypotheses/B1_cat_E4/), [drd2_E3](../hypotheses/drd2_E3/) and [pep_E3_all](../hypotheses/pep_E3_all/). Each `hypotheses/<run>/seed_NNN/hypotheses.json` contains 17 records. Seed numbers run from `000` to `019`.
+
+Use `step` for the round when the Planner proposed a hypothesis and `observed_step` for the round of the corresponding observation in [trajectory.csv](trajectory.csv). The `status` field takes the values `supported`, `refuted` or `inconclusive`.
+
 ## Transfer tasks
 
 The four methods share the same per-seed, summary and mean curve tables. Filter by `run` using the task and method, for example `hplc_E3`, `hplc_Random`, `hplc_RF-UCB` or `hplc_GP-EI`. The summary and curve tables also provide separate `task` and `method` columns.

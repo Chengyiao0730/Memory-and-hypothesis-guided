@@ -55,6 +55,7 @@ Edit [config.py](config.py) for persistent settings. Environment variables overr
 | Catechol, offline | E13 with source labels E0–E3 | 10 | 0 |
 
 - **Online results** include [initial scores](results/initial.csv), [rounds](results/trajectory.csv), [per-seed metrics](results/per_seed.csv) and [summaries](results/summary.csv).
+- **[Hypothesis records](hypotheses/)** cover Catechol B1 (E2, E3 and E4), DRD2 E3 and Peptide E3. Each run has 20 files, one per seed, with 17 hypotheses per file. [Example for Catechol E3, seed 0](hypotheses/B1_cat_E3/seed_000/hypotheses.json).
 - **Transfer tasks** share [per-seed metrics](results/transfer_per_seed.csv), [summaries](results/transfer_summary.csv) and [mean curves](results/transfer_curves.csv) for all four methods. E3 also includes [observations](results/transfer_observations.csv) and [candidate pools](results/transfer_pools.csv).
 - **Offline E13** includes [individual draws](results/actor_samples.csv), [per-seed metrics](results/actor_per_seed.csv) and [summaries](results/actor_summary.csv).
 

@@ -55,6 +55,7 @@ ls runs/demo/summary.csv runs/demo/figures/four_metrics.png
 | Catechol 离线评估 | E13，来源标签为 E0–E3 | 10 | 0 |
 
 - **在线实验**提供[冷启动得分](results/initial.csv)、[逐轮轨迹](results/trajectory.csv)、[逐种子指标](results/per_seed.csv)和[汇总表](results/summary.csv)。
+- **[假设记录](hypotheses/)** 覆盖 Catechol B1（E2、E3、E4）、DRD2 E3 和 Peptide E3。每组 20 个种子，每个种子对应一个 JSON 文件，包含 17 条假设。[查看 Catechol E3 种子 0 的记录](hypotheses/B1_cat_E3/seed_000/hypotheses.json)。
 - **四个泛化任务**的四种方法共用[逐种子指标表](results/transfer_per_seed.csv)、[汇总表](results/transfer_summary.csv)和[平均曲线表](results/transfer_curves.csv)。E3 另有[观测记录](results/transfer_observations.csv)和[候选池](results/transfer_pools.csv)。
 - **E13 离线评估**提供[逐次采样](results/actor_samples.csv)、[逐种子指标](results/actor_per_seed.csv)和[汇总表](results/actor_summary.csv)。
 

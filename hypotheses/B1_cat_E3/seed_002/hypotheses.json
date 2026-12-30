@@ -1,0 +1,584 @@
+[
+  {
+    "id": "H1",
+    "step": 16,
+    "expires": 25,
+    "anchor": 17,
+    "base": 0.17157519636266216,
+    "field": "Residence Time",
+    "value": 11.33,
+    "x": [
+      "Water.Acetonitrile",
+      "Decanol",
+      1.0,
+      11.33,
+      195.41
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "B",
+    "direction": "up",
+    "evidence": [
+      17,
+      24
+    ],
+    "confidence": 0.75,
+    "region": [
+      10,
+      12.66
+    ],
+    "change": -0.002541649004545732,
+    "observed_step": 20,
+    "observation": 29
+  },
+  {
+    "id": "H2",
+    "step": 21,
+    "expires": 30,
+    "anchor": 27,
+    "base": 0.3931481057147327,
+    "field": "Residence Time",
+    "value": 10.33,
+    "x": [
+      "Water.Acetonitrile",
+      "Decanol",
+      1.0,
+      10.33,
+      191.35
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "B",
+    "direction": "down",
+    "evidence": [
+      27,
+      25,
+      26,
+      28,
+      29
+    ],
+    "confidence": 0.75,
+    "region": [
+      10.0,
+      11.0
+    ],
+    "change": 0.0005352305161199777,
+    "observed_step": 25,
+    "observation": 34
+  },
+  {
+    "id": "H3",
+    "step": 26,
+    "expires": 35,
+    "anchor": 34,
+    "base": 0.39368333623085267,
+    "field": "Residence Time",
+    "value": 9.33,
+    "x": [
+      "Water.Acetonitrile",
+      "Decanol",
+      1.0,
+      9.33,
+      191.35
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "B",
+    "direction": "up",
+    "evidence": [
+      34,
+      30,
+      31,
+      32,
+      33
+    ],
+    "confidence": 0.75,
+    "region": [
+      8.0,
+      10.0
+    ],
+    "change": -0.04428893078082824,
+    "observed_step": 30,
+    "observation": 39
+  },
+  {
+    "id": "H4",
+    "step": 31,
+    "expires": 40,
+    "anchor": 37,
+    "base": 0.5103299590093158,
+    "field": "Residence Time",
+    "value": 10.13,
+    "x": [
+      "Water.Acetonitrile",
+      "Decanol",
+      0.0,
+      10.13,
+      194.1
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "B",
+    "direction": "down",
+    "evidence": [
+      37,
+      35,
+      36,
+      38,
+      39
+    ],
+    "confidence": 0.7,
+    "region": [
+      10,
+      10.26
+    ],
+    "change": -0.003985307457227805,
+    "observed_step": 35,
+    "observation": 44
+  },
+  {
+    "id": "H5",
+    "step": 36,
+    "expires": 45,
+    "anchor": 37,
+    "base": 0.5103299590093158,
+    "field": "Residence Time",
+    "value": 9.13,
+    "x": [
+      "Water.Acetonitrile",
+      "Decanol",
+      0.0,
+      9.13,
+      194.1
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "B",
+    "direction": "down",
+    "evidence": [
+      37,
+      40,
+      41,
+      42,
+      43,
+      44
+    ],
+    "confidence": 0.7,
+    "region": [
+      8.13,
+      10.13
+    ],
+    "change": 0.010164764238159152,
+    "observed_step": 40,
+    "observation": 49
+  },
+  {
+    "id": "H6",
+    "step": 41,
+    "expires": 50,
+    "anchor": 47,
+    "base": 0.6634843547146829,
+    "field": "Residence Time",
+    "value": 10.01,
+    "x": [
+      "Water.Acetonitrile",
+      "Decanol",
+      0.0,
+      10.01,
+      190.33
+    ],
+    "delta": 0.05,
+    "status": "supported",
+    "option": "B",
+    "direction": "up",
+    "evidence": [
+      47,
+      45,
+      46,
+      48,
+      49
+    ],
+    "confidence": 0.7,
+    "region": [
+      9.0,
+      11.0
+    ],
+    "change": 0.07008938898534911,
+    "observed_step": 45,
+    "observation": 54
+  },
+  {
+    "id": "H7",
+    "step": 46,
+    "expires": 55,
+    "anchor": 53,
+    "base": 1.1116624394895682,
+    "field": "SolventB%",
+    "value": 0,
+    "x": [
+      "2,2,2-Trifluoroethanol",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0,
+      11.11,
+      181.11
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "A",
+    "direction": "down",
+    "evidence": [
+      53,
+      54
+    ],
+    "confidence": 0.8,
+    "region": [
+      0,
+      0.01
+    ],
+    "change": -0.0054875477760596425,
+    "observed_step": 50,
+    "observation": 59
+  },
+  {
+    "id": "H8",
+    "step": 51,
+    "expires": 60,
+    "anchor": 53,
+    "base": 1.1116624394895682,
+    "field": "SolventB%",
+    "value": 0.11,
+    "x": [
+      "2,2,2-Trifluoroethanol",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.11,
+      11.11,
+      181.11
+    ],
+    "delta": 0.05,
+    "status": "supported",
+    "option": "A",
+    "direction": "down",
+    "evidence": [
+      53,
+      59
+    ],
+    "confidence": 0.8,
+    "region": [
+      0,
+      0.2
+    ],
+    "change": -0.08091877520913937,
+    "observed_step": 55,
+    "observation": 64
+  },
+  {
+    "id": "H9",
+    "step": 56,
+    "expires": 65,
+    "anchor": 62,
+    "base": 1.1716695495976823,
+    "field": "Residence Time",
+    "value": 10.21,
+    "x": [
+      "2,2,2-Trifluoroethanol",
+      "Water.2,2,2-Trifluoroethanol",
+      1.0,
+      10.21,
+      178.15
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "B",
+    "direction": "down",
+    "evidence": [
+      62,
+      60,
+      61,
+      63,
+      64
+    ],
+    "confidence": 0.7,
+    "region": [
+      10.2,
+      10.22
+    ],
+    "change": -0.00779661216143035,
+    "observed_step": 60,
+    "observation": 69
+  },
+  {
+    "id": "H10",
+    "step": 61,
+    "expires": 70,
+    "anchor": 62,
+    "base": 1.1716695495976823,
+    "field": "Residence Time",
+    "value": 9.21,
+    "x": [
+      "2,2,2-Trifluoroethanol",
+      "Water.2,2,2-Trifluoroethanol",
+      1.0,
+      9.21,
+      178.15
+    ],
+    "delta": 0.05,
+    "status": "refuted",
+    "option": "B",
+    "direction": "up",
+    "evidence": [
+      62,
+      65,
+      66,
+      67,
+      68,
+      69
+    ],
+    "confidence": 0.8,
+    "region": [
+      8,
+      10.42
+    ],
+    "change": -0.20741664348832634,
+    "observed_step": 65,
+    "observation": 74
+  },
+  {
+    "id": "H11",
+    "step": 66,
+    "expires": 75,
+    "anchor": 62,
+    "base": 1.1716695495976823,
+    "field": "Residence Time",
+    "value": 8.21,
+    "x": [
+      "2,2,2-Trifluoroethanol",
+      "Water.2,2,2-Trifluoroethanol",
+      1.0,
+      8.21,
+      178.15
+    ],
+    "delta": 0.05,
+    "status": "supported",
+    "option": "B",
+    "direction": "down",
+    "evidence": [
+      62,
+      70,
+      72,
+      73,
+      74
+    ],
+    "confidence": 0.75,
+    "region": [
+      8.0,
+      8.4
+    ],
+    "change": -0.2954801550885594,
+    "observed_step": 70,
+    "observation": 79
+  },
+  {
+    "id": "H12",
+    "step": 71,
+    "expires": 80,
+    "anchor": 77,
+    "base": 1.1772891547968778,
+    "field": "Residence Time",
+    "value": 10.12,
+    "x": [
+      "2,2,2-Trifluoroethanol",
+      "Water.2,2,2-Trifluoroethanol",
+      1.0,
+      10.12,
+      175.11
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "B",
+    "direction": "up",
+    "evidence": [
+      77,
+      75,
+      76,
+      78,
+      79
+    ],
+    "confidence": 0.75,
+    "region": [
+      9,
+      11
+    ],
+    "change": -0.002570306464177996,
+    "observed_step": 75,
+    "observation": 84
+  },
+  {
+    "id": "H13",
+    "step": 76,
+    "expires": 85,
+    "anchor": 80,
+    "base": 1.2518082704089797,
+    "field": "Residence Time",
+    "value": 10.75,
+    "x": [
+      "2,2,2-Trifluoroethanol",
+      "Water.2,2,2-Trifluoroethanol",
+      1.0,
+      10.75,
+      175.51
+    ],
+    "delta": 0.05,
+    "status": "refuted",
+    "option": "B",
+    "direction": "up",
+    "evidence": [
+      80,
+      81,
+      82,
+      83,
+      84
+    ],
+    "confidence": 0.75,
+    "region": [
+      10.5,
+      11.0
+    ],
+    "change": -0.07519957863362481,
+    "observed_step": 80,
+    "observation": 89
+  },
+  {
+    "id": "H14",
+    "step": 81,
+    "expires": 90,
+    "anchor": 80,
+    "base": 1.2518082704089797,
+    "field": "Residence Time",
+    "value": 9.75,
+    "x": [
+      "2,2,2-Trifluoroethanol",
+      "Water.2,2,2-Trifluoroethanol",
+      1.0,
+      9.75,
+      175.51
+    ],
+    "delta": 0.05,
+    "status": "supported",
+    "option": "B",
+    "direction": "down",
+    "evidence": [
+      80,
+      85,
+      86,
+      87,
+      88,
+      89
+    ],
+    "confidence": 0.75,
+    "region": [
+      9.0,
+      10.5
+    ],
+    "change": -0.08798597968914401,
+    "observed_step": 85,
+    "observation": 94
+  },
+  {
+    "id": "H15",
+    "step": 86,
+    "expires": 95,
+    "anchor": 80,
+    "base": 1.2518082704089797,
+    "field": "SolventB%",
+    "value": 0.9,
+    "x": [
+      "2,2,2-Trifluoroethanol",
+      "Water.2,2,2-Trifluoroethanol",
+      0.9,
+      11.75,
+      175.51
+    ],
+    "delta": 0.05,
+    "status": "refuted",
+    "option": "A",
+    "direction": "up",
+    "evidence": [
+      80,
+      91,
+      94
+    ],
+    "confidence": 0.85,
+    "region": [
+      0.8,
+      1.0
+    ],
+    "change": -0.17768346162849236,
+    "observed_step": 90,
+    "observation": 99
+  },
+  {
+    "id": "H16",
+    "step": 91,
+    "expires": 100,
+    "anchor": 80,
+    "base": 1.2518082704089797,
+    "field": "SolventB%",
+    "value": 0.8,
+    "x": [
+      "2,2,2-Trifluoroethanol",
+      "Water.2,2,2-Trifluoroethanol",
+      0.8,
+      11.75,
+      175.51
+    ],
+    "delta": 0.05,
+    "status": "refuted",
+    "option": "A",
+    "direction": "up",
+    "evidence": [
+      80,
+      99
+    ],
+    "confidence": 0.75,
+    "region": [
+      0.7,
+      0.9
+    ],
+    "change": -0.2588838225184539,
+    "observed_step": 95,
+    "observation": 104
+  },
+  {
+    "id": "H17",
+    "step": 96,
+    "expires": 105,
+    "anchor": 80,
+    "base": 1.2518082704089797,
+    "field": "Residence Time",
+    "value": 8.75,
+    "x": [
+      "2,2,2-Trifluoroethanol",
+      "Water.2,2,2-Trifluoroethanol",
+      1.0,
+      8.75,
+      175.51
+    ],
+    "delta": 0.05,
+    "status": "supported",
+    "option": "B",
+    "direction": "down",
+    "evidence": [
+      80,
+      100,
+      102
+    ],
+    "confidence": 0.75,
+    "region": [
+      8.0,
+      9.5
+    ],
+    "change": -0.30762305989147165,
+    "observed_step": 100,
+    "observation": 109
+  }
+]

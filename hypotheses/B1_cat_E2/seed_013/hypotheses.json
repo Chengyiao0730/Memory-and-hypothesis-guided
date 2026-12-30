@@ -1,0 +1,580 @@
+[
+  {
+    "id": "H1",
+    "step": 16,
+    "expires": 25,
+    "anchor": 24,
+    "base": -0.028359637634960987,
+    "field": "SolventB%",
+    "value": 0.62,
+    "x": [
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.62,
+      9.52,
+      192.57
+    ],
+    "delta": 0.05,
+    "status": "refuted",
+    "option": "B",
+    "direction": "up",
+    "evidence": [
+      24,
+      12,
+      23
+    ],
+    "confidence": 0.75,
+    "region": [
+      0.5,
+      0.7
+    ],
+    "change": -0.17969232957743936,
+    "observed_step": 20,
+    "observation": 29
+  },
+  {
+    "id": "H2",
+    "step": 21,
+    "expires": 30,
+    "anchor": 28,
+    "base": 0.19545841467883357,
+    "field": "SolventB%",
+    "value": 0.6,
+    "x": [
+      "2,2,2-Trifluoroethanol",
+      "Ethyl Lactate",
+      0.6,
+      11.0,
+      190.0
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "B",
+    "direction": "up",
+    "evidence": [
+      28,
+      24,
+      12
+    ],
+    "confidence": 0.75,
+    "region": [
+      0.4,
+      0.6
+    ],
+    "change": 0.022798257628028284,
+    "observed_step": 25,
+    "observation": 34
+  },
+  {
+    "id": "H3",
+    "step": 26,
+    "expires": 35,
+    "anchor": 32,
+    "base": 0.22752779663748618,
+    "field": "SolventB%",
+    "value": 0.4,
+    "x": [
+      "2,2,2-Trifluoroethanol",
+      "IPA [Propan-2-ol]",
+      0.4,
+      10.0,
+      190.0
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "A",
+    "direction": "down",
+    "evidence": [
+      32,
+      34,
+      28,
+      12
+    ],
+    "confidence": 0.75,
+    "region": [
+      0.3,
+      0.5
+    ],
+    "change": 0.018078035520146335,
+    "observed_step": 30,
+    "observation": 39
+  },
+  {
+    "id": "H4",
+    "step": 31,
+    "expires": 40,
+    "anchor": 39,
+    "base": 0.24560583215763251,
+    "field": "SolventB%",
+    "value": 0.3,
+    "x": [
+      "2,2,2-Trifluoroethanol",
+      "IPA [Propan-2-ol]",
+      0.3,
+      10.0,
+      190.0
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "A",
+    "direction": "down",
+    "evidence": [
+      39,
+      32
+    ],
+    "confidence": 0.7,
+    "region": [
+      0.3,
+      0.4
+    ],
+    "change": -0.030255167632037505,
+    "observed_step": 35,
+    "observation": 44
+  },
+  {
+    "id": "H5",
+    "step": 36,
+    "expires": 45,
+    "anchor": 39,
+    "base": 0.24560583215763251,
+    "field": "SolventB%",
+    "value": 0.2,
+    "x": [
+      "2,2,2-Trifluoroethanol",
+      "IPA [Propan-2-ol]",
+      0.2,
+      10.0,
+      190.0
+    ],
+    "delta": 0.05,
+    "status": "supported",
+    "option": "A",
+    "direction": "down",
+    "evidence": [
+      39,
+      44,
+      43
+    ],
+    "confidence": 0.7,
+    "region": [
+      0.1,
+      0.3
+    ],
+    "change": -0.0779751618734319,
+    "observed_step": 40,
+    "observation": 49
+  },
+  {
+    "id": "H6",
+    "step": 41,
+    "expires": 50,
+    "anchor": 39,
+    "base": 0.24560583215763251,
+    "field": "SolventB%",
+    "value": 0.1,
+    "x": [
+      "2,2,2-Trifluoroethanol",
+      "IPA [Propan-2-ol]",
+      0.1,
+      10.0,
+      190.0
+    ],
+    "delta": 0.05,
+    "status": "supported",
+    "option": "A",
+    "direction": "down",
+    "evidence": [
+      39,
+      49,
+      44,
+      43
+    ],
+    "confidence": 0.85,
+    "region": [
+      0.05,
+      0.15
+    ],
+    "change": -0.10258888541952385,
+    "observed_step": 45,
+    "observation": 54
+  },
+  {
+    "id": "H7",
+    "step": 46,
+    "expires": 55,
+    "anchor": 39,
+    "base": 0.24560583215763251,
+    "field": "SolventB%",
+    "value": 0.6,
+    "x": [
+      "2,2,2-Trifluoroethanol",
+      "IPA [Propan-2-ol]",
+      0.6,
+      10.0,
+      190.0
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "A",
+    "direction": "down",
+    "evidence": [
+      49,
+      54
+    ],
+    "confidence": 0.85,
+    "region": [
+      0.2,
+      0.6
+    ],
+    "change": -0.01960116246742538,
+    "observed_step": 50,
+    "observation": 59
+  },
+  {
+    "id": "H8",
+    "step": 51,
+    "expires": 60,
+    "anchor": 39,
+    "base": 0.24560583215763251,
+    "field": "SolventB%",
+    "value": 0.7,
+    "x": [
+      "2,2,2-Trifluoroethanol",
+      "IPA [Propan-2-ol]",
+      0.7,
+      10.0,
+      190.0
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "A",
+    "direction": "down",
+    "evidence": [
+      49,
+      54
+    ],
+    "confidence": 0.8,
+    "region": [
+      0.7,
+      0.7
+    ],
+    "change": -0.004265909714478433,
+    "observed_step": 55,
+    "observation": 64
+  },
+  {
+    "id": "H9",
+    "step": 56,
+    "expires": 65,
+    "anchor": 63,
+    "base": 0.4027908971511492,
+    "field": "SolventB%",
+    "value": 0.4,
+    "x": [
+      "2,2,2-Trifluoroethanol",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.4,
+      9.0,
+      190.0
+    ],
+    "delta": 0.05,
+    "status": "refuted",
+    "option": "A",
+    "direction": "down",
+    "evidence": [
+      63,
+      56
+    ],
+    "confidence": 0.75,
+    "region": [
+      0.3,
+      0.5
+    ],
+    "change": 0.1417085151384489,
+    "observed_step": 60,
+    "observation": 69
+  },
+  {
+    "id": "H10",
+    "step": 61,
+    "expires": 70,
+    "anchor": 68,
+    "base": 0.9146606859511709,
+    "field": "SolventB%",
+    "value": 0.21,
+    "x": [
+      "2,2,2-Trifluoroethanol",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.21,
+      9.0,
+      190.0
+    ],
+    "delta": 0.05,
+    "status": "refuted",
+    "option": "B",
+    "direction": "up",
+    "evidence": [
+      68,
+      67,
+      69,
+      63,
+      56
+    ],
+    "confidence": 0.75,
+    "region": [
+      0.1,
+      0.3
+    ],
+    "change": -0.14639807602496813,
+    "observed_step": 65,
+    "observation": 74
+  },
+  {
+    "id": "H11",
+    "step": 66,
+    "expires": 75,
+    "anchor": 71,
+    "base": 0.9574867195811121,
+    "field": "SolventB%",
+    "value": 0.2,
+    "x": [
+      "2,2,2-Trifluoroethanol",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.2,
+      11.0,
+      190.0
+    ],
+    "delta": 0.05,
+    "status": "supported",
+    "option": "B",
+    "direction": "down",
+    "evidence": [
+      71,
+      72,
+      73,
+      74,
+      70,
+      54,
+      64
+    ],
+    "confidence": 0.75,
+    "region": [
+      0.1,
+      0.2
+    ],
+    "change": -0.15485394454811408,
+    "observed_step": 70,
+    "observation": 79
+  },
+  {
+    "id": "H12",
+    "step": 71,
+    "expires": 80,
+    "anchor": 71,
+    "base": 0.9574867195811121,
+    "field": "SolventB%",
+    "value": 0,
+    "x": [
+      "2,2,2-Trifluoroethanol",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0,
+      11.0,
+      190.0
+    ],
+    "delta": 0.05,
+    "status": "refuted",
+    "option": "A",
+    "direction": "down",
+    "evidence": [
+      71,
+      72,
+      73,
+      79,
+      70,
+      54,
+      64
+    ],
+    "confidence": 0.85,
+    "region": [
+      0,
+      0
+    ],
+    "change": 0.05400959421118978,
+    "observed_step": 75,
+    "observation": 84
+  },
+  {
+    "id": "H13",
+    "step": 76,
+    "expires": 85,
+    "anchor": 84,
+    "base": 1.0114963137923019,
+    "field": "Residence Time",
+    "value": 10.0,
+    "x": [
+      "2,2,2-Trifluoroethanol",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0,
+      10.0,
+      190.0
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "B",
+    "direction": "down",
+    "evidence": [
+      71,
+      72,
+      73,
+      70
+    ],
+    "confidence": 0.85,
+    "region": [
+      9.0,
+      11.0
+    ],
+    "change": -0.0061433437447513395,
+    "observed_step": 80,
+    "observation": 89
+  },
+  {
+    "id": "H14",
+    "step": 81,
+    "expires": 90,
+    "anchor": 86,
+    "base": 1.9945377410067802,
+    "field": "Residence Time",
+    "value": 8.0,
+    "x": [
+      "1,1,1,3,3,3-Hexafluoropropan-2-ol",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.0,
+      8.0,
+      191.11
+    ],
+    "delta": 0.05,
+    "status": "supported",
+    "option": "B",
+    "direction": "down",
+    "evidence": [
+      86,
+      88,
+      84,
+      89,
+      85,
+      32,
+      42,
+      39,
+      38,
+      44,
+      43
+    ],
+    "confidence": 0.75,
+    "region": [
+      7.0,
+      9.0
+    ],
+    "change": -0.24153337902801697,
+    "observed_step": 85,
+    "observation": 94
+  },
+  {
+    "id": "H15",
+    "step": 86,
+    "expires": 95,
+    "anchor": 86,
+    "base": 1.9945377410067802,
+    "field": "Residence Time",
+    "value": 10.0,
+    "x": [
+      "1,1,1,3,3,3-Hexafluoropropan-2-ol",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.0,
+      10.0,
+      191.11
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "C",
+    "direction": "up",
+    "evidence": [
+      86,
+      93,
+      94
+    ],
+    "confidence": 0.75,
+    "region": [
+      9,
+      11
+    ],
+    "change": 0.001135238158464169,
+    "observed_step": 90,
+    "observation": 99
+  },
+  {
+    "id": "H16",
+    "step": 91,
+    "expires": 100,
+    "anchor": 95,
+    "base": 2.0577724599618845,
+    "field": "Residence Time",
+    "value": 10.11,
+    "x": [
+      "1,1,1,3,3,3-Hexafluoropropan-2-ol",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.01,
+      10.11,
+      191.11
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "C",
+    "direction": "up",
+    "evidence": [
+      95,
+      99,
+      86
+    ],
+    "confidence": 0.75,
+    "region": [
+      9.5,
+      10.5
+    ],
+    "change": 0.008165460450530126,
+    "observed_step": 95,
+    "observation": 104
+  },
+  {
+    "id": "H17",
+    "step": 96,
+    "expires": 105,
+    "anchor": 104,
+    "base": 2.0659379204124146,
+    "field": "Residence Time",
+    "value": 12.11,
+    "x": [
+      "1,1,1,3,3,3-Hexafluoropropan-2-ol",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.01,
+      12.11,
+      191.11
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "D",
+    "direction": "up",
+    "evidence": [
+      104,
+      95,
+      96
+    ],
+    "confidence": 0.75,
+    "region": [
+      11.11,
+      13.11
+    ],
+    "change": 0.02066019239081207,
+    "observed_step": 100,
+    "observation": 109
+  }
+]

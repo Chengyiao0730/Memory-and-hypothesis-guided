@@ -1,0 +1,585 @@
+[
+  {
+    "id": "H1",
+    "step": 16,
+    "expires": 25,
+    "anchor": 22,
+    "base": 1.4016687274093722,
+    "field": "Residence Time",
+    "value": 9.0,
+    "x": [
+      "1,1,1,3,3,3-Hexafluoropropan-2-ol",
+      "Acetonitrile",
+      0.0,
+      9.0,
+      180.0
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "B",
+    "direction": "up",
+    "evidence": [
+      22,
+      10,
+      24
+    ],
+    "confidence": 0.75,
+    "region": [
+      8,
+      10
+    ],
+    "change": -0.010458102814619785,
+    "observed_step": 20,
+    "observation": 29
+  },
+  {
+    "id": "H2",
+    "step": 21,
+    "expires": 30,
+    "anchor": 27,
+    "base": 1.563907201300383,
+    "field": "Temperature",
+    "value": 195.0,
+    "x": [
+      "1,1,1,3,3,3-Hexafluoropropan-2-ol",
+      "Acetonitrile",
+      0.0,
+      10.0,
+      195.0
+    ],
+    "delta": 0.05,
+    "status": "refuted",
+    "option": "E",
+    "direction": "up",
+    "evidence": [
+      25,
+      27
+    ],
+    "confidence": 0.75,
+    "region": [
+      190,
+      200
+    ],
+    "change": -0.26566421817583596,
+    "observed_step": 25,
+    "observation": 34
+  },
+  {
+    "id": "H3",
+    "step": 26,
+    "expires": 35,
+    "anchor": 30,
+    "base": 2.198062988154329,
+    "field": "Residence Time",
+    "value": 9.0,
+    "x": [
+      "1,1,1,3,3,3-Hexafluoropropan-2-ol",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.0,
+      9.0,
+      180.0
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "B",
+    "direction": "down",
+    "evidence": [
+      30,
+      33,
+      32,
+      31
+    ],
+    "confidence": 0.75,
+    "region": [
+      8.0,
+      10.0
+    ],
+    "change": -0.005518710989784736,
+    "observed_step": 30,
+    "observation": 39
+  },
+  {
+    "id": "H4",
+    "step": 31,
+    "expires": 40,
+    "anchor": 38,
+    "base": 2.3101163644701956,
+    "field": "Temperature",
+    "value": 181.0,
+    "x": [
+      "1,1,1,3,3,3-Hexafluoropropan-2-ol",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.0,
+      11.0,
+      181.0
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "E",
+    "direction": "down",
+    "evidence": [
+      38,
+      37,
+      30,
+      33
+    ],
+    "confidence": 0.75,
+    "region": [
+      175,
+      185
+    ],
+    "change": -0.03301440120490806,
+    "observed_step": 35,
+    "observation": 44
+  },
+  {
+    "id": "H5",
+    "step": 36,
+    "expires": 45,
+    "anchor": 38,
+    "base": 2.3101163644701956,
+    "field": "Residence Time",
+    "value": 12.0,
+    "x": [
+      "1,1,1,3,3,3-Hexafluoropropan-2-ol",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.0,
+      12.0,
+      176.0
+    ],
+    "delta": 0.05,
+    "status": "supported",
+    "option": "C",
+    "direction": "up",
+    "evidence": [
+      42,
+      37,
+      40,
+      41,
+      30,
+      31,
+      33
+    ],
+    "confidence": 0.75,
+    "region": [
+      11.0,
+      12.0
+    ],
+    "change": 0.05978549034360725,
+    "observed_step": 40,
+    "observation": 49
+  },
+  {
+    "id": "H6",
+    "step": 41,
+    "expires": 50,
+    "anchor": 49,
+    "base": 2.369901854813803,
+    "field": "Residence Time",
+    "value": 13.0,
+    "x": [
+      "1,1,1,3,3,3-Hexafluoropropan-2-ol",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.0,
+      13.0,
+      176.0
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "C",
+    "direction": "up",
+    "evidence": [
+      49,
+      46,
+      48,
+      38,
+      40
+    ],
+    "confidence": 0.75,
+    "region": [
+      11.5,
+      14.5
+    ],
+    "change": -0.041143686601257556,
+    "observed_step": 45,
+    "observation": 54
+  },
+  {
+    "id": "H7",
+    "step": 46,
+    "expires": 55,
+    "anchor": 49,
+    "base": 2.369901854813803,
+    "field": "Residence Time",
+    "value": 14.0,
+    "x": [
+      "1,1,1,3,3,3-Hexafluoropropan-2-ol",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.0,
+      14.0,
+      176.0
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "C",
+    "direction": "up",
+    "evidence": [
+      54,
+      53,
+      38,
+      50,
+      48,
+      40
+    ],
+    "confidence": 0.75,
+    "region": [
+      12,
+      14
+    ],
+    "change": -0.04084398244008147,
+    "observed_step": 50,
+    "observation": 59
+  },
+  {
+    "id": "H8",
+    "step": 51,
+    "expires": 60,
+    "anchor": 49,
+    "base": 2.369901854813803,
+    "field": "Residence Time",
+    "value": 15.0,
+    "x": [
+      "1,1,1,3,3,3-Hexafluoropropan-2-ol",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.0,
+      15.0,
+      176.0
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "C",
+    "direction": "down",
+    "evidence": [
+      49,
+      57,
+      59
+    ],
+    "confidence": 0.75,
+    "region": [
+      14.0,
+      16.0
+    ],
+    "change": 0.016349329866831575,
+    "observed_step": 55,
+    "observation": 64
+  },
+  {
+    "id": "H9",
+    "step": 56,
+    "expires": 65,
+    "anchor": 64,
+    "base": 2.3862511846806345,
+    "field": "Residence Time",
+    "value": 16,
+    "x": [
+      "1,1,1,3,3,3-Hexafluoropropan-2-ol",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.0,
+      16,
+      176.0
+    ],
+    "delta": 0.05,
+    "status": "supported",
+    "option": "B",
+    "direction": "up",
+    "evidence": [
+      64,
+      49,
+      57,
+      59,
+      54,
+      40
+    ],
+    "confidence": 0.75,
+    "region": [
+      15,
+      16
+    ],
+    "change": 0.3422896318886708,
+    "observed_step": 60,
+    "observation": 69
+  },
+  {
+    "id": "H10",
+    "step": 61,
+    "expires": 70,
+    "anchor": 69,
+    "base": 2.7285408165693052,
+    "field": "SolventB%",
+    "value": 0.1,
+    "x": [
+      "1,1,1,3,3,3-Hexafluoropropan-2-ol",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.1,
+      16,
+      176.0
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "A",
+    "direction": "up",
+    "evidence": [
+      69,
+      64,
+      49,
+      59,
+      57,
+      40
+    ],
+    "confidence": 0.75,
+    "region": [
+      0.05,
+      0.15
+    ],
+    "change": -0.017472946178839432,
+    "observed_step": 65,
+    "observation": 74
+  },
+  {
+    "id": "H11",
+    "step": 66,
+    "expires": 75,
+    "anchor": 69,
+    "base": 2.7285408165693052,
+    "field": "SolventB%",
+    "value": 0.2,
+    "x": [
+      "1,1,1,3,3,3-Hexafluoropropan-2-ol",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.2,
+      16,
+      176.0
+    ],
+    "delta": 0.05,
+    "status": "supported",
+    "option": "A",
+    "direction": "down",
+    "evidence": [
+      69,
+      74
+    ],
+    "confidence": 0.7,
+    "region": [
+      0.1,
+      0.3
+    ],
+    "change": -0.10515503750030053,
+    "observed_step": 70,
+    "observation": 79
+  },
+  {
+    "id": "H12",
+    "step": 71,
+    "expires": 80,
+    "anchor": 69,
+    "base": 2.7285408165693052,
+    "field": "SolventB%",
+    "value": 0.3,
+    "x": [
+      "1,1,1,3,3,3-Hexafluoropropan-2-ol",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.3,
+      16,
+      176.0
+    ],
+    "delta": 0.05,
+    "status": "supported",
+    "option": "A",
+    "direction": "down",
+    "evidence": [
+      69,
+      74,
+      79
+    ],
+    "confidence": 0.85,
+    "region": [
+      0.2,
+      0.4
+    ],
+    "change": -0.6063267795780964,
+    "observed_step": 75,
+    "observation": 84
+  },
+  {
+    "id": "H13",
+    "step": 76,
+    "expires": 85,
+    "anchor": 69,
+    "base": 2.7285408165693052,
+    "field": "Temperature",
+    "value": 175,
+    "x": [
+      "1,1,1,3,3,3-Hexafluoropropan-2-ol",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.0,
+      16,
+      175
+    ],
+    "delta": 0.05,
+    "status": "supported",
+    "option": "A",
+    "direction": "up",
+    "evidence": [
+      69,
+      64,
+      59,
+      57
+    ],
+    "confidence": 0.75,
+    "region": [
+      175,
+      176
+    ],
+    "change": 0.05772525672363393,
+    "observed_step": 80,
+    "observation": 89
+  },
+  {
+    "id": "H14",
+    "step": 81,
+    "expires": 90,
+    "anchor": 89,
+    "base": 2.786266073292939,
+    "field": "Residence Time",
+    "value": 15.0,
+    "x": [
+      "1,1,1,3,3,3-Hexafluoropropan-2-ol",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.0,
+      15.0,
+      175
+    ],
+    "delta": 0.05,
+    "status": "supported",
+    "option": "B",
+    "direction": "down",
+    "evidence": [
+      64,
+      72,
+      54
+    ],
+    "confidence": 0.75,
+    "region": [
+      14,
+      16
+    ],
+    "change": -0.3898301027042912,
+    "observed_step": 85,
+    "observation": 94
+  },
+  {
+    "id": "H15",
+    "step": 86,
+    "expires": 95,
+    "anchor": 89,
+    "base": 2.786266073292939,
+    "field": "Temperature",
+    "value": 180.0,
+    "x": [
+      "1,1,1,3,3,3-Hexafluoropropan-2-ol",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.0,
+      16,
+      180.0
+    ],
+    "delta": 0.05,
+    "status": "refuted",
+    "option": "C",
+    "direction": "down",
+    "evidence": [
+      89,
+      69,
+      72,
+      54
+    ],
+    "confidence": 0.85,
+    "region": [
+      180.0,
+      180.0
+    ],
+    "change": 0.0639377619824848,
+    "observed_step": 90,
+    "observation": 99
+  },
+  {
+    "id": "H16",
+    "step": 91,
+    "expires": 100,
+    "anchor": 99,
+    "base": 2.850203835275424,
+    "field": "Temperature",
+    "value": 185.0,
+    "x": [
+      "1,1,1,3,3,3-Hexafluoropropan-2-ol",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.0,
+      16,
+      185.0
+    ],
+    "delta": 0.05,
+    "status": "supported",
+    "option": "C",
+    "direction": "down",
+    "evidence": [
+      99,
+      97,
+      89,
+      69,
+      95
+    ],
+    "confidence": 0.85,
+    "region": [
+      175,
+      185
+    ],
+    "change": -0.1267840915428904,
+    "observed_step": 95,
+    "observation": 104
+  },
+  {
+    "id": "H17",
+    "step": 96,
+    "expires": 105,
+    "anchor": 99,
+    "base": 2.850203835275424,
+    "field": "Temperature",
+    "value": 190.0,
+    "x": [
+      "1,1,1,3,3,3-Hexafluoropropan-2-ol",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.0,
+      16,
+      190.0
+    ],
+    "delta": 0.05,
+    "status": "supported",
+    "option": "C",
+    "direction": "down",
+    "evidence": [
+      99,
+      102,
+      103,
+      100,
+      69,
+      89
+    ],
+    "confidence": 0.85,
+    "region": [
+      180,
+      190
+    ],
+    "change": -0.526801872928353,
+    "observed_step": 100,
+    "observation": 109
+  }
+]
