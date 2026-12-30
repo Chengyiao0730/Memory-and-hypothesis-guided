@@ -1,7 +1,8 @@
 {
   "archive": [
     "A-Result",
-    "runs/runs"
+    "runs/runs",
+    "transfer_baselines.json"
   ],
   "files": {
     "actor_per_seed.csv": {
@@ -29,8 +30,8 @@
       "sha256": "6e7c17a70b5b98c5ac1eeaf4352946ba01a60082e3b09ea8bc7bf77073e956c1"
     },
     "source_files.csv": {
-      "rows": 7604,
-      "sha256": "a7116f296b5bde589b9bc48cc81bf83c9a8411235e11981020d8d73e470b3b81"
+      "rows": 7605,
+      "sha256": "7c5c8430f6242bb646948f865eb3b372bda0408ef09509420cc351c3b1ef9fbd"
     },
     "summary.csv": {
       "rows": 16,
@@ -40,21 +41,25 @@
       "rows": 30000,
       "sha256": "3451a04a936b603d270ff720e483b146cbc8f75ac591ca3e84ea913b072ab60a"
     },
+    "transfer_curves.csv": {
+      "rows": 1200,
+      "sha256": "b8e0d403941fd4a9268696d2bb31ed472932f191c3d1caf86146d08f8f27379a"
+    },
     "transfer_observations.csv": {
       "rows": 6600,
       "sha256": "aa04285117dd6aa30cb933f87abc172b1e2decd043aa7de33a85201445b47693"
     },
     "transfer_per_seed.csv": {
-      "rows": 80,
-      "sha256": "b6ee937458a2c8e6ca69abfb28b1d5fecfeb5cb59eaf6d7ffb3048092536fddc"
+      "rows": 320,
+      "sha256": "4791157698a7f738b4a0b5811837b927c06c7ed628978773388214a1d039a756"
     },
     "transfer_pools.csv": {
       "rows": 6000,
       "sha256": "638201cda0c7824e73c23bb2a10f4c5b97f8541605bb51974266491730844840"
     },
     "transfer_summary.csv": {
-      "rows": 4,
-      "sha256": "8d62c67448f84e8014a7cf135ca3a2ee7f724313e2ff2910ae1ece64d2db4232"
+      "rows": 16,
+      "sha256": "06ce84ac68b7b0ac41e131b38cf3e4a877b2f8b70d3f4e8fae38a876484c9c78"
     }
   },
   "label_source": "Archive directory names and task_E3 for combined transfer shards",
@@ -412,5 +417,10 @@
       "task": "svm"
     }
   ],
-  "schema": 2
+  "schema": 2,
+  "transfer_baselines": [
+    "Random",
+    "RF-UCB",
+    "GP-EI"
+  ]
 }

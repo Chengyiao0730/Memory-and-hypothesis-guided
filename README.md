@@ -44,21 +44,21 @@ Edit [config.py](config.py) for persistent settings. Environment variables overr
 
 ## Experiment data
 
-[results/](results/README.md) contains 16 online experiments across seven tasks and four offline Actor evaluations. Each experiment has seeds 0–19. The online runs contain 30,000 rounds in total. E13 adds 20,480 offline samples.
+[results/](results/README.md) contains 30,000 rounds from 16 online experiments, results for three baselines on four transfer tasks and 20,480 samples from four offline Actor evaluations. Each experiment uses seeds 0–19.
 
 | Task | Experiments in the archive | Initial observations per seed | Online rounds per seed |
 |---|---|---:|---:|
 | Catechol | B1 E0–E4, B2 E0, E3 and E4 | 10 | 100 |
 | Peptide and DRD2 | E0 and E3 for each task | 10 | 100 |
-| HPLC and Suzuki | E3 for each task | 10 | 50 |
-| XGBoost and SVM | E3 for each task | 5 | 100 |
+| HPLC and Suzuki | E3, Random, RF-UCB, GP-EI | 10 | 50 |
+| XGBoost and SVM | E3, Random, RF-UCB, GP-EI | 5 | 100 |
 | Catechol, offline | E13 with source labels E0–E3 | 10 | 0 |
 
 - **Online results** include [initial scores](results/initial.csv), [rounds](results/trajectory.csv), [per-seed metrics](results/per_seed.csv) and [summaries](results/summary.csv).
-- **Transfer tasks** also include [observations](results/transfer_observations.csv), [candidate pools](results/transfer_pools.csv), [per-seed metrics](results/transfer_per_seed.csv) and [summaries](results/transfer_summary.csv) with `Regret`, `RegretAUC` and `Top5Rate`.
+- **Transfer tasks** share [per-seed metrics](results/transfer_per_seed.csv), [summaries](results/transfer_summary.csv) and [mean curves](results/transfer_curves.csv) for all four methods. E3 also includes [observations](results/transfer_observations.csv) and [candidate pools](results/transfer_pools.csv).
 - **Offline E13** includes [individual draws](results/actor_samples.csv), [per-seed metrics](results/actor_per_seed.csv) and [summaries](results/actor_summary.csv).
 
-Join tables on `run` and `seed`. Use `step` for individual rounds. Columns ending in `_sd` give the sample standard deviation across seeds. The [data guide](results/README.md) describes the fields and export command.
+Filter by `run` (for example, `hplc_RF-UCB`). Join per-seed records on `run` and `seed`. Each mean curve uses `run` and `step`. Columns ending in `_sd` give the sample standard deviation across seeds. `Regret_se` gives the standard error of mean regret. The [data guide](results/README.md) describes the fields and export command.
 
 ### Plot the included results
 
@@ -68,7 +68,7 @@ Run this command from the repository root with NumPy and Matplotlib installed. I
 python plot_results.py
 ```
 
-The script writes PNG and PDF files under `reports/archive/`. Each task has a `four_metrics` plot. Catechol uses separate `B1/` and `B2/` folders. The `figures/` folder contains `transfer` for the four tabular tasks and `actor_only` for E13.
+The script writes PNG and PDF files under `reports/archive/`. Each task has a `four_metrics` plot. Catechol uses separate `B1/` and `B2/` folders. The `figures/` folder contains `transfer` for the E3 curves on the four tabular tasks and `actor_only` for E13.
 
 ## Experiments
 

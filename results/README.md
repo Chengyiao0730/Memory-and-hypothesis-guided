@@ -1,6 +1,6 @@
 # Experiment data
 
-This directory contains UTF-8 CSV files for 16 online experiments and four offline Actor evaluations. Each group has 20 seeds numbered 0–19. Use `run` and `seed` as the experiment key, with `step` for rounds or `index` for offline draws.
+The UTF-8 CSV files contain trajectories for 16 online experiments, results for three baselines on four transfer tasks and four offline Actor evaluations. Each group has 20 seeds numbered 0–19. Use `run` and `seed` for per-seed records, with `step` for rounds or `index` for offline draws.
 
 [English guide](../README.md#experiment-data) · [中文指南](../README.zh-CN.md#实验原始数据)
 
@@ -17,23 +17,26 @@ This directory contains UTF-8 CSV files for 16 online experiments and four offli
 
 ## Transfer tasks
 
-| Run | Source folders | Initial points | Rounds per seed |
+The four methods share the same per-seed, summary and mean curve tables. Filter by `run` using the task and method, for example `hplc_E3`, `hplc_Random`, `hplc_RF-UCB` or `hplc_GP-EI`. The summary and curve tables also provide separate `task` and `method` columns.
+
+| Task | E3 source folders | Initial points | Rounds per seed |
 |---|---|---:|---:|
-| `hplc_E3` | `hplc_v2` | 10 | 50 |
-| `suzuki_E3` | `suzuki_v2` | 10 | 50 |
-| `xgboost_E3` | `xgboost_v3_g0`, `xgboost_v3_g1` | 5 | 100 |
-| `svm_E3` | `svm_v4_g0`, `svm_v4_g1` | 5 | 100 |
+| `hplc` | `hplc_v2` | 10 | 50 |
+| `suzuki` | `suzuki_v2` | 10 | 50 |
+| `xgboost` | `xgboost_v3_g0`, `xgboost_v3_g1` | 5 | 100 |
+| `svm` | `svm_v4_g0`, `svm_v4_g1` | 5 | 100 |
 
 | File | Rows | Contents |
 |---|---:|---|
-| [transfer_observations.csv](transfer_observations.csv) | 6,600 | Initial points at step 0 and one selected point per subsequent step, with objective `y` and cumulative metrics |
-| [transfer_pools.csv](transfer_pools.csv) | 6,000 | Ordered candidate IDs `x0` through `x15`, branch codes and the zero-based selected index |
-| [transfer_per_seed.csv](transfer_per_seed.csv) | 80 | Source shard and final metrics per seed |
-| [transfer_summary.csv](transfer_summary.csv) | 4 | Common and task-specific metrics aggregated over 20 equally weighted seeds |
+| [transfer_per_seed.csv](transfer_per_seed.csv) | 320 | Final metrics per task, method and seed |
+| [transfer_summary.csv](transfer_summary.csv) | 16 | Means and sample standard deviations across 20 seeds for each task and method |
+| [transfer_curves.csv](transfer_curves.csv) | 1,200 | Mean `BSF`, mean `Regret` and the standard error of mean regret (`Regret_se`) by `run` and `step` |
+| [transfer_observations.csv](transfer_observations.csv) | 6,600 | E3 initial points at step 0 and one selected point per subsequent step, with objective `y` and cumulative metrics |
+| [transfer_pools.csv](transfer_pools.csv) | 6,000 | E3 candidate IDs `x0` through `x15`, branch codes and the zero-based selected index |
 
 The pool columns and `point_id` use the zero-based domain indices in [tasks/table.py](../tasks/table.py). Position `i` in `origins` corresponds to `xi`. The codes are `F` for free exploration, `G` for guided generation and `T` for a hypothesis test.
 
-`Regret` is the difference between the table maximum and BSF divided by the table range. `RegretAUC` averages regret across online rounds. `Top5Rate` is the fraction of online scores at or above the table's 95th percentile. `RawBest` gives the best score on the original HPO-B scale. Fields that do not apply to a task are empty. The scales and shard membership are in [manifest.json](manifest.json).
+`Regret` is the difference between the table maximum and BSF divided by the table range. `RegretAUC` averages regret across online rounds. `Top5Rate` is the fraction of online scores at or above the table's 95th percentile. `RawBest` gives the best score on the original HPO-B scale. Fields unavailable for a task or method are empty. The scales and shard membership are in [manifest.json](manifest.json).
 
 ## Offline Actor evaluation
 
@@ -54,10 +57,12 @@ From the repository root, generate the figures from the included CSVs.
 python plot_results.py
 ```
 
-To export a new copy from the two source directories, choose an unused destination. The script uses Python 3.10 or later.
+To rebuild the tables from the source records, choose an unused destination. The script uses Python 3.10 or later.
 
 ```bash
-python tools/export_results.py /path/to/A-Result ./results-rebuilt --transfer /path/to/runs/runs
+python tools/export_results.py /path/to/A-Result ./results-rebuilt \
+  --transfer /path/to/runs/runs \
+  --baselines /path/to/transfer_baselines.json
 ```
 
-`A-Result` supplies the Catechol, Peptide, DRD2 and E13 records. The online data for these tasks come from the 100-step trajectory CSVs. The four transfer tasks use the folders listed above. [source_files.csv](source_files.csv) lists the relative source paths.
+`A-Result` supplies the Catechol, Peptide, DRD2 and E13 records. The four transfer tasks use the E3 folders listed above and `transfer_baselines.json` for Random, RF-UCB and GP-EI. [source_files.csv](source_files.csv) lists the relative source paths.

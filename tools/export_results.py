@@ -1,6 +1,6 @@
 """Export numeric data from A-Result and the four transfer tasks using the standard library.
 
-    python tools/export_results.py /path/to/A-Result /new/output --transfer /path/to/runs/runs
+python tools/export_results.py /path/to/A-Result /new/output --transfer /path/to/runs/runs --baselines transfer_baselines.json
 """
 
 import argparse
@@ -29,6 +29,9 @@ SHARDS = {
     "svm": ("svm_v4_g0", "svm_v4_g1"),
 }
 TRANSFER = {f"{task}_E3": (task, "E3") for task in SHARDS}
+BASELINE_METHODS = ("Random", "RF-UCB", "GP-EI")
+BASELINE_METRICS = ("BSF", "Mean", "Top10", "Regret", "RegretAUC", "Top5Rate")
+BASELINE_FIELDS = (*BASELINE_METRICS, "RegretAt25", "RegretAt50")
 BUDGETS = {"hplc": (50, 10), "suzuki": (50, 10), "xgboost": (100, 5), "svm": (100, 5)}
 TRANSFER_FIELDS = (
     *ONLINE,
@@ -165,7 +168,7 @@ def aggregate(rows, fields):
     return out
 
 
-def export(source, transfer=None):
+def export(source, transfer=None, baselines=None):
     """Return a sanitized, deterministic in-memory export of the fixed archive."""
     tables = defaultdict(list)
     runs = []
@@ -289,7 +292,7 @@ def export(source, transfer=None):
         files={k: dict(rows=len(tables[k[:-4]]), sha256=sha(b)) for k, b in sorted(files.items())},
     )
     files["manifest.json"] = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
-    return add_transfer(files, transfer) if transfer else files
+    return add_transfer(files, transfer, baselines) if transfer else files
 
 
 def transfer_metrics(rows, observations, scale, label):
@@ -330,7 +333,64 @@ def transfer_summary(rows):
     return {key: values.get(key) for f in TRANSFER_FIELDS for key in (f, f + "_sd")}
 
 
-def add_transfer(files, source):
+def add_baselines(tables, manifest, source):
+    """Combine the three baseline methods and E3 in the transfer tables."""
+    body = source.read_bytes()
+    data = json.loads(body)
+    tables["source_files"].append(dict(file="transfer_baselines.json", sha256=sha(body)))
+    manifest["archive"].append("transfer_baselines.json")
+    manifest["transfer_baselines"] = list(BASELINE_METHODS)
+    scales = {r["task"]: r["scale"] for r in manifest["runs"] if r["run"] in TRANSFER}
+    e3 = defaultdict(list)
+    for row in tables["trajectory"]:
+        if row["run"] in TRANSFER:
+            e3[row["run"], int(row["step"])].append(numeric(row["BSF"]))
+
+    for run, (task, _) in TRANSFER.items():
+        info = data[task]
+        rounds, initial = BUDGETS[task]
+        check((info["rounds"], info["init"]) == (rounds, initial), task)
+        scale = scales[task]
+        compare({k: scale[k] for k in ("opt", "span", "q95")}, info, task)
+        for step in range(1, rounds + 1):
+            scores = e3[run, step]
+            check(len(scores) == len(SEEDS), run)
+            regrets = [(scale["opt"] - score) / scale["span"] for score in scores]
+            tables["transfer_curves"].append(
+                dict(
+                    run=run,
+                    task=task,
+                    method="E3",
+                    step=step,
+                    BSF=stats.fmean(scores),
+                    Regret=stats.fmean(regrets),
+                    Regret_se=stats.stdev(regrets) / math.sqrt(len(regrets)),
+                )
+            )
+
+        for method in BASELINE_METHODS:
+            record = info["baselines"][method]
+            name = f"{task}_{method}"
+            label = dict(run=name, task=task, method=method)
+            seeds = sorted(record["per_seed"], key=lambda r: r["seed"])
+            check([r["seed"] for r in seeds] == list(SEEDS), name)
+            for row in seeds:
+                values = {k: numeric(row[k]) for k in BASELINE_FIELDS}
+                tables["transfer_per_seed"].append(dict(run=name, seed=row["seed"], **values))
+            fields = (*BASELINE_FIELDS, *(k + "_sd" for k in BASELINE_METRICS))
+            summary = {k: numeric(record["summary"][k]) for k in fields}
+            tables["transfer_summary"].append(dict(**label, n=len(seeds), **summary))
+            curves = [record[key] for key in ("mean_bsf_curve", "mean_regret_curve", "se_regret_curve")]
+            check(all(len(c) == rounds for c in curves), name)
+            for step, (best, regret, se) in enumerate(zip(*curves, strict=True), 1):
+                tables["transfer_curves"].append(
+                    dict(
+                        **label, step=step, BSF=numeric(best), Regret=numeric(regret), Regret_se=numeric(se)
+                    )
+                )
+
+
+def add_transfer(files, source, baselines=None):
     """Append one E3 group per task. Shards may have different seed counts."""
     manifest = json.loads(files["manifest.json"])
     tables = defaultdict(list)
@@ -476,6 +536,8 @@ def add_transfer(files, source):
         label_source="Archive directory names and task_E3 for combined transfer shards",
     )
     manifest.pop("comparisons", None)
+    if baselines is not None:
+        add_baselines(tables, manifest, baselines)
     for name, rows in tables.items():
         filename = name + ".csv"
         files[filename] = pack(rows)
@@ -512,6 +574,44 @@ def verify_transfer(rows, obs, pools, initial, meta, label):
     return transfer_metrics(rows, obs[n_init:], meta["scale"], label)
 
 
+def verify_baselines(per_seed, summaries, curves):
+    baselines = set()
+    for task in SHARDS:
+        for method in BASELINE_METHODS:
+            name = f"{task}_{method}"
+            baselines.add(name)
+            rows = []
+            for seed in SEEDS:
+                (row,) = per_seed.pop((name, seed))
+                rows.append(row)
+            summary = summaries[name]
+            check(
+                (summary["task"], summary["method"], int(summary["n"])) == (task, method, len(SEEDS)), name
+            )
+            values = aggregate(rows, BASELINE_METRICS)
+            for key in ("RegretAt25", "RegretAt50"):
+                values[key] = stats.fmean(numeric(row[key]) for row in rows)
+            compare(values, summary, name)
+
+    by_run = defaultdict(list)
+    for row in curves:
+        name = row["run"]
+        check(name == f"{row['task']}_{row['method']}" and numeric(row["Regret_se"]) >= 0, name)
+        by_run[name].append(row)
+    check(set(by_run) == set(TRANSFER) | baselines, "Missing transfer curves")
+    for name, curve in by_run.items():
+        summary = summaries[name]
+        budget, _ = BUDGETS[summary["task"]]
+        check([int(r["step"]) for r in curve] == list(range(1, budget + 1)), name)
+        values = dict(
+            BSF=numeric(curve[-1]["BSF"]),
+            Regret=numeric(curve[-1]["Regret"]),
+            RegretAUC=stats.fmean(numeric(r["Regret"]) for r in curve),
+        )
+        compare(values, summary, name)
+    return baselines
+
+
 def verify(files):
     """Recalculate all release metrics using only the published numeric data."""
     manifest = json.loads(files["manifest.json"])
@@ -543,9 +643,13 @@ def verify(files):
         candidate_pools = grouped("transfer_pools")
         per_transfer = grouped("transfer_per_seed")
         transfer_cards = {row["run"]: row for row in tables["transfer_summary"]}
+        expected = set(TRANSFER)
+        if "transfer_baselines" in manifest:
+            check(tuple(manifest["transfer_baselines"]) == BASELINE_METHODS, "Unexpected baseline methods")
+            expected.update(verify_baselines(per_transfer, transfer_cards, tables["transfer_curves"]))
         check(
-            len(tables["transfer_summary"]) == 4 and set(transfer_cards) == set(TRANSFER),
-            "Missing transfer task",
+            len(tables["transfer_summary"]) == len(expected) and set(transfer_cards) == expected,
+            "Unexpected transfer runs",
         )
     check(set(runs) == set(groups), "Unexpected groups")
     cards = tables["summary"] + tables["actor_summary"]
@@ -612,7 +716,10 @@ def main():
         "--verify", action="store_true", help="Check the published CSVs and recompute metrics"
     )
     parser.add_argument("--transfer", type=Path, help="Directory containing the four finite-task runs")
+    parser.add_argument("--baselines", type=Path, help="Transfer baseline JSON for the four tasks")
     args = parser.parse_args()
+    if args.baselines is not None and args.transfer is None:
+        parser.error("--baselines requires --transfer")
     if args.verify:
         if args.destination is not None or args.transfer is not None:
             parser.error("Expected only the release directory after --verify")
@@ -623,7 +730,7 @@ def main():
     else:
         if args.destination is None or args.destination.exists():
             parser.error("Supply a new destination directory")
-        files = export(args.source, args.transfer)
+        files = export(args.source, args.transfer, args.baselines)
         verify(files)
         args.destination.mkdir(parents=True, exist_ok=False)
         for name, body in files.items():

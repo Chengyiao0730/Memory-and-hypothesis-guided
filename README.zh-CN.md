@@ -44,21 +44,21 @@ ls runs/demo/summary.csv runs/demo/figures/four_metrics.png
 
 ## 实验原始数据
 
-[results/](results/README.md) 收录七个任务的 16 组在线实验和 4 组 Actor 离线评估。每组覆盖种子 0–19，共 30,000 轮在线实验和 20,480 条 E13 离线样本。
+[results/](results/README.md) 收录 16 组在线实验的 30,000 轮轨迹、三种基线在四个泛化任务上的结果，以及 4 组 Actor 离线评估的 20,480 条样本。每组覆盖种子 0–19。
 
 | 任务 | 已收录实验 | 每个种子的初始观测数 | 每个种子的在线轮数 |
 |---|---|---:|---:|
 | Catechol | B1 的 E0–E4，B2 的 E0、E3、E4 | 10 | 100 |
 | Peptide、DRD2 | 各自的 E0、E3 | 10 | 100 |
-| HPLC、Suzuki | 各自的 E3 | 10 | 50 |
-| XGBoost、SVM | 各自的 E3 | 5 | 100 |
+| HPLC、Suzuki | E3、Random、RF-UCB、GP-EI | 10 | 50 |
+| XGBoost、SVM | E3、Random、RF-UCB、GP-EI | 5 | 100 |
 | Catechol 离线评估 | E13，来源标签为 E0–E3 | 10 | 0 |
 
 - **在线实验**提供[冷启动得分](results/initial.csv)、[逐轮轨迹](results/trajectory.csv)、[逐种子指标](results/per_seed.csv)和[汇总表](results/summary.csv)。
-- **四个泛化任务**另有[观测记录](results/transfer_observations.csv)、[候选池](results/transfer_pools.csv)、[逐种子指标](results/transfer_per_seed.csv)和[汇总表](results/transfer_summary.csv)，包含 `Regret`、`RegretAUC` 和 `Top5Rate`。
+- **四个泛化任务**的四种方法共用[逐种子指标表](results/transfer_per_seed.csv)、[汇总表](results/transfer_summary.csv)和[平均曲线表](results/transfer_curves.csv)。E3 另有[观测记录](results/transfer_observations.csv)和[候选池](results/transfer_pools.csv)。
 - **E13 离线评估**提供[逐次采样](results/actor_samples.csv)、[逐种子指标](results/actor_per_seed.csv)和[汇总表](results/actor_summary.csv)。
 
-使用 `run` 和 `seed` 关联不同表格，逐轮数据再按 `step` 对齐。以 `_sd` 结尾的列表示各个种子之间的样本标准差。[数据说明](results/README.md)列出了字段含义和导出命令。
+按 `run` 筛选实验，例如 `hplc_RF-UCB`。逐种子记录按 `run` 和 `seed` 关联，平均曲线按 `run` 和 `step` 定位。以 `_sd` 结尾的列表示跨种子的样本标准差，`Regret_se` 表示平均遗憾值的标准误。[数据说明](results/README.md)列出了字段含义和导出命令。
 
 ### 绘制仓库中的实验结果
 
@@ -68,7 +68,7 @@ ls runs/demo/summary.csv runs/demo/figures/four_metrics.png
 python plot_results.py
 ```
 
-图片以 PNG 和 PDF 格式输出到 `reports/archive/`。每个任务都有 `four_metrics` 四指标图，Catechol 按基座分为 `B1/` 和 `B2/` 两个目录。`figures/` 下的 `transfer` 展示四个泛化任务的曲线，`actor_only` 展示 E13 离线评估结果。
+图片以 PNG 和 PDF 格式输出到 `reports/archive/`。每个任务都有 `four_metrics` 四指标图，Catechol 按基座分为 `B1/` 和 `B2/` 两个目录。`figures/` 下的 `transfer` 展示四个泛化任务的 E3 曲线，`actor_only` 展示 E13 离线评估结果。
 
 ## 实验设置
 
