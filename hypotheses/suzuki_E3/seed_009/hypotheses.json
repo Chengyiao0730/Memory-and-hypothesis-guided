@@ -1,0 +1,154 @@
+[
+  {
+    "id": "H1",
+    "step": 16,
+    "expires": 25,
+    "status": "refuted",
+    "x": 2912,
+    "anchor": 22,
+    "base": 0.961446416304454,
+    "delta": 0.05,
+    "option": "C",
+    "direction": "up",
+    "evidence": [
+      22
+    ],
+    "confidence": 0.85,
+    "region": null,
+    "change": -0.14539992148473102,
+    "observed_step": 20,
+    "observation": 29
+  },
+  {
+    "id": "H2",
+    "step": 21,
+    "expires": 30,
+    "status": "refuted",
+    "x": 2932,
+    "anchor": 22,
+    "base": 0.961446416304454,
+    "delta": 0.05,
+    "option": "A",
+    "direction": "up",
+    "evidence": [
+      22,
+      28
+    ],
+    "confidence": 0.96,
+    "region": null,
+    "change": -0.11427996057734902,
+    "observed_step": 25,
+    "observation": 34
+  },
+  {
+    "id": "H3",
+    "step": 26,
+    "expires": 35,
+    "status": "supported",
+    "x": 2923,
+    "anchor": 22,
+    "base": 0.961446416304454,
+    "delta": 0.05,
+    "option": "F",
+    "direction": "down",
+    "evidence": [
+      34,
+      22
+    ],
+    "confidence": 0.85,
+    "region": null,
+    "change": -0.05751082890195902,
+    "observed_step": 26,
+    "observation": 35
+  },
+  {
+    "id": "H4",
+    "step": 31,
+    "expires": 40,
+    "status": "refuted",
+    "x": 2938,
+    "anchor": 22,
+    "base": 0.961446416304454,
+    "delta": 0.05,
+    "option": "F",
+    "direction": "up",
+    "evidence": [
+      22,
+      35,
+      36,
+      37,
+      38,
+      39
+    ],
+    "confidence": 0.902,
+    "region": null,
+    "change": -0.23062785461258806,
+    "observed_step": 31,
+    "observation": 40
+  },
+  {
+    "id": "H5",
+    "step": 36,
+    "expires": 45,
+    "status": "refuted",
+    "x": 2972,
+    "anchor": 22,
+    "base": 0.961446416304454,
+    "delta": 0.05,
+    "option": "E",
+    "direction": "up",
+    "evidence": [
+      22,
+      41,
+      42,
+      43,
+      44
+    ],
+    "confidence": 0.96,
+    "region": null,
+    "change": -0.09259708903804809,
+    "observed_step": 40,
+    "observation": 49
+  },
+  {
+    "id": "H6",
+    "step": 41,
+    "expires": 50,
+    "status": "supported",
+    "x": 2879,
+    "anchor": 22,
+    "base": 0.961446416304454,
+    "delta": 0.05,
+    "option": "J",
+    "direction": "down",
+    "evidence": [
+      22
+    ],
+    "confidence": 0.98,
+    "region": null,
+    "change": -0.07711800982551309,
+    "observed_step": 45,
+    "observation": 54
+  },
+  {
+    "id": "H7",
+    "step": 46,
+    "expires": 55,
+    "status": "refuted",
+    "x": 3071,
+    "anchor": 53,
+    "base": 0.9869221771539388,
+    "delta": 0.05,
+    "option": "B",
+    "direction": "up",
+    "evidence": [
+      53,
+      54
+    ],
+    "confidence": 0.8069221771539388,
+    "region": null,
+    "change": -0.05043500487829977,
+    "observed_step": 47,
+    "observation": 56
+  }
+]

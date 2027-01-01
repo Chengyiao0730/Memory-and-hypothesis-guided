@@ -1,0 +1,153 @@
+[
+  {
+    "id": "H1",
+    "step": 16,
+    "expires": 25,
+    "status": "inconclusive",
+    "x": 2845,
+    "anchor": 20,
+    "base": 0.956509037806468,
+    "delta": 0.05,
+    "option": "C",
+    "direction": "up",
+    "evidence": [
+      20,
+      24
+    ],
+    "confidence": 0.96,
+    "region": null,
+    "change": -0.013239902866190811,
+    "observed_step": 20,
+    "observation": 29
+  },
+  {
+    "id": "H2",
+    "step": 21,
+    "expires": 30,
+    "status": "refuted",
+    "x": 2920,
+    "anchor": 27,
+    "base": 0.961446416304454,
+    "delta": 0.05,
+    "option": "B",
+    "direction": "up",
+    "evidence": [
+      27,
+      26
+    ],
+    "confidence": 0.98,
+    "region": null,
+    "change": -0.33248600697423303,
+    "observed_step": 21,
+    "observation": 30
+  },
+  {
+    "id": "H3",
+    "step": 26,
+    "expires": 35,
+    "status": "refuted",
+    "x": 2919,
+    "anchor": 27,
+    "base": 0.961446416304454,
+    "delta": 0.05,
+    "option": "J",
+    "direction": "up",
+    "evidence": [
+      31,
+      34
+    ],
+    "confidence": 0.85,
+    "region": null,
+    "change": -0.07049806512745205,
+    "observed_step": 30,
+    "observation": 39
+  },
+  {
+    "id": "H4",
+    "step": 31,
+    "expires": 40,
+    "status": "refuted",
+    "x": 2820,
+    "anchor": 27,
+    "base": 0.961446416304454,
+    "delta": 0.05,
+    "option": "H",
+    "direction": "up",
+    "evidence": [
+      38,
+      39
+    ],
+    "confidence": 0.85,
+    "region": null,
+    "change": -0.11244759988237996,
+    "observed_step": 31,
+    "observation": 40
+  },
+  {
+    "id": "H5",
+    "step": 36,
+    "expires": 45,
+    "status": "refuted",
+    "x": 2908,
+    "anchor": 27,
+    "base": 0.961446416304454,
+    "delta": 0.05,
+    "option": "B",
+    "direction": "up",
+    "evidence": [
+      27,
+      40,
+      41,
+      42,
+      43,
+      44
+    ],
+    "confidence": 0.96,
+    "region": null,
+    "change": -0.12841372689392294,
+    "observed_step": 40,
+    "observation": 49
+  },
+  {
+    "id": "H6",
+    "step": 41,
+    "expires": 50,
+    "status": "supported",
+    "x": 2928,
+    "anchor": 27,
+    "base": 0.961446416304454,
+    "delta": 0.05,
+    "option": "B",
+    "direction": "down",
+    "evidence": [
+      27,
+      45
+    ],
+    "confidence": 0.96,
+    "region": null,
+    "change": -0.2621053086045191,
+    "observed_step": 45,
+    "observation": 54
+  },
+  {
+    "id": "H7",
+    "step": 46,
+    "expires": 55,
+    "status": "inconclusive",
+    "x": 2935,
+    "anchor": 27,
+    "base": 0.961446416304454,
+    "delta": 0.05,
+    "option": "F",
+    "direction": "up",
+    "evidence": [
+      52,
+      54
+    ],
+    "confidence": 0.9091,
+    "region": null,
+    "change": -0.0010626581886700182,
+    "observed_step": 48,
+    "observation": 57
+  }
+]

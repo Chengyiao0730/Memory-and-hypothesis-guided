@@ -17,7 +17,7 @@ The UTF-8 CSV files contain trajectories for 16 online experiments, results for 
 
 ## Hypothesis records
 
-The [hypotheses directory](../hypotheses/) contains 1,700 records across [B1_cat_E2](../hypotheses/B1_cat_E2/), [B1_cat_E3](../hypotheses/B1_cat_E3/), [B1_cat_E4](../hypotheses/B1_cat_E4/), [drd2_E3](../hypotheses/drd2_E3/) and [pep_E3_all](../hypotheses/pep_E3_all/). Each `hypotheses/<run>/seed_NNN/hypotheses.json` contains 17 records. Seed numbers run from `000` to `019`.
+The [hypotheses directory](../hypotheses/) contains 3,000 records across all ten configurations: [B1_cat_E2](../hypotheses/B1_cat_E2/), [B1_cat_E3](../hypotheses/B1_cat_E3/), [B1_cat_E4](../hypotheses/B1_cat_E4/), [B2_cat_E4](../hypotheses/B2_cat_E4/), [drd2_E3](../hypotheses/drd2_E3/), [pep_E3_all](../hypotheses/pep_E3_all/), [svm_E3](../hypotheses/svm_E3/) and [xgboost_E3](../hypotheses/xgboost_E3/) (17 records per seed), plus [hplc_E3](../hypotheses/hplc_E3/) and [suzuki_E3](../hypotheses/suzuki_E3/) (7 records per seed). Seed numbers run from `000` to `019`. [hypotheses.csv](hypotheses.csv) merges all 3,000 records into a single UTF-8 table.
 
 Use `step` for the round when the Planner proposed a hypothesis and `observed_step` for the round of the corresponding observation in [trajectory.csv](trajectory.csv). The `status` field takes the values `supported`, `refuted` or `inconclusive`.
 
@@ -39,6 +39,7 @@ The four methods share the same per-seed, summary and mean curve tables. Filter 
 | [transfer_curves.csv](transfer_curves.csv) | 1,200 | Mean `BSF`, mean `Regret` and the standard error of mean regret (`Regret_se`) by `run` and `step` |
 | [transfer_observations.csv](transfer_observations.csv) | 6,600 | E3 initial points at step 0 and one selected point per subsequent step, with objective `y` and cumulative metrics |
 | [transfer_pools.csv](transfer_pools.csv) | 6,000 | E3 candidate IDs `x0` through `x15`, branch codes and the zero-based selected index |
+| [transfer_paired_tests_24.csv](transfer_paired_tests_24.csv) | 24 | Paired differences, win/tie/loss counts and two-sided Wilcoxon `p` values for `RegretAUC` and `Top5Rate` across all four tasks and three baselines ([transfer_paired_stats.json](transfer_paired_stats.json) gives full JSON statistics) |
 
 The pool columns and `point_id` use the zero-based domain indices in [tasks/table.py](../tasks/table.py). Position `i` in `origins` corresponds to `xi`. The codes are `F` for free exploration, `G` for guided generation and `T` for a hypothesis test.
 

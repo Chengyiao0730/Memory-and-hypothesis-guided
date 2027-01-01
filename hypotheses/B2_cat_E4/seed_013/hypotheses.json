@@ -1,0 +1,571 @@
+[
+  {
+    "id": "H1",
+    "step": 16,
+    "expires": 25,
+    "anchor": 21,
+    "base": 0.25431413618602305,
+    "field": "SolventB%",
+    "value": 0.63,
+    "x": [
+      "Water.Acetonitrile",
+      "Ethylene Glycol [1,2-Ethanediol]",
+      0.63,
+      9.5,
+      195.5
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "B",
+    "direction": "up",
+    "evidence": [
+      21,
+      22,
+      23
+    ],
+    "confidence": 0.75,
+    "region": [
+      0.5,
+      0.7
+    ],
+    "change": 0.021546347477932826,
+    "observed_step": 20,
+    "observation": 29
+  },
+  {
+    "id": "H2",
+    "step": 21,
+    "expires": 30,
+    "anchor": 27,
+    "base": 0.4125570993042389,
+    "field": "SolventB%",
+    "value": 0.3,
+    "x": [
+      "Water.Acetonitrile",
+      "Water.2,2,2-Trifluoroethanol",
+      0.3,
+      9.5,
+      195.0
+    ],
+    "delta": 0.05,
+    "status": "refuted",
+    "option": "B",
+    "direction": "up",
+    "evidence": [
+      27,
+      28
+    ],
+    "confidence": 0.75,
+    "region": [
+      0.25,
+      0.35
+    ],
+    "change": -0.08216343279603322,
+    "observed_step": 25,
+    "observation": 34
+  },
+  {
+    "id": "H3",
+    "step": 26,
+    "expires": 35,
+    "anchor": 33,
+    "base": 0.6469388203803793,
+    "field": "Residence Time",
+    "value": 10.11,
+    "x": [
+      "Water.Acetonitrile",
+      "Water.2,2,2-Trifluoroethanol",
+      0.2,
+      10.11,
+      191.11
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "C",
+    "direction": "up",
+    "evidence": [
+      33,
+      30,
+      31,
+      32,
+      34
+    ],
+    "confidence": 0.75,
+    "region": [
+      10.0,
+      10.2
+    ],
+    "change": 0.0011332213957487847,
+    "observed_step": 30,
+    "observation": 39
+  },
+  {
+    "id": "H4",
+    "step": 31,
+    "expires": 40,
+    "anchor": 37,
+    "base": 0.7161652321519947,
+    "field": "Residence Time",
+    "value": 10.11,
+    "x": [
+      "Water.Acetonitrile",
+      "Water.2,2,2-Trifluoroethanol",
+      0.11,
+      10.11,
+      191.11
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "C",
+    "direction": "up",
+    "evidence": [
+      37,
+      39
+    ],
+    "confidence": 0.7,
+    "region": [
+      9.5,
+      10.5
+    ],
+    "change": 0.0008906214632986575,
+    "observed_step": 35,
+    "observation": 44
+  },
+  {
+    "id": "H5",
+    "step": 36,
+    "expires": 45,
+    "anchor": 44,
+    "base": 0.7170558536152933,
+    "field": "SolventB%",
+    "value": 0.21,
+    "x": [
+      "Water.Acetonitrile",
+      "Water.2,2,2-Trifluoroethanol",
+      0.21,
+      10.11,
+      191.11
+    ],
+    "delta": 0.05,
+    "status": "supported",
+    "option": "B",
+    "direction": "down",
+    "evidence": [
+      44,
+      40,
+      41,
+      42,
+      43
+    ],
+    "confidence": 0.9,
+    "region": [
+      0.1,
+      0.3
+    ],
+    "change": -0.06898381183916524,
+    "observed_step": 40,
+    "observation": 49
+  },
+  {
+    "id": "H6",
+    "step": 41,
+    "expires": 50,
+    "anchor": 48,
+    "base": 1.3443803441284412,
+    "field": "SolventB%",
+    "value": 0.2,
+    "x": [
+      "Water.Acetonitrile",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.2,
+      11.1,
+      191.7
+    ],
+    "delta": 0.05,
+    "status": "refuted",
+    "option": "B",
+    "direction": "up",
+    "evidence": [
+      48,
+      47,
+      49
+    ],
+    "confidence": 0.75,
+    "region": [
+      0.1,
+      0.3
+    ],
+    "change": -0.2632110397302292,
+    "observed_step": 45,
+    "observation": 54
+  },
+  {
+    "id": "H7",
+    "step": 46,
+    "expires": 55,
+    "anchor": 48,
+    "base": 1.3443803441284412,
+    "field": "Residence Time",
+    "value": 10.1,
+    "x": [
+      "Water.Acetonitrile",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.1,
+      10.1,
+      191.7
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "C",
+    "direction": "up",
+    "evidence": [
+      53
+    ],
+    "confidence": 0.7,
+    "region": [
+      10.1,
+      10.1
+    ],
+    "change": 0.005455672774854925,
+    "observed_step": 50,
+    "observation": 59
+  },
+  {
+    "id": "H8",
+    "step": 51,
+    "expires": 60,
+    "anchor": 59,
+    "base": 1.3498360169032961,
+    "field": "SolventB%",
+    "value": 0.2,
+    "x": [
+      "Water.Acetonitrile",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.2,
+      10.1,
+      191.7
+    ],
+    "delta": 0.05,
+    "status": "refuted",
+    "option": "B",
+    "direction": "up",
+    "evidence": [
+      59,
+      55,
+      56,
+      57,
+      58
+    ],
+    "confidence": 0.8,
+    "region": [
+      0.1,
+      0.3
+    ],
+    "change": -0.26369308209978226,
+    "observed_step": 55,
+    "observation": 64
+  },
+  {
+    "id": "H9",
+    "step": 56,
+    "expires": 65,
+    "anchor": 59,
+    "base": 1.3498360169032961,
+    "field": "SolventB%",
+    "value": 0.3,
+    "x": [
+      "Water.Acetonitrile",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.3,
+      10.1,
+      191.7
+    ],
+    "delta": 0.05,
+    "status": "supported",
+    "option": "B",
+    "direction": "down",
+    "evidence": [
+      59,
+      60,
+      64
+    ],
+    "confidence": 0.8,
+    "region": [
+      0.1,
+      0.3
+    ],
+    "change": -0.5247911232410362,
+    "observed_step": 60,
+    "observation": 69
+  },
+  {
+    "id": "H10",
+    "step": 61,
+    "expires": 70,
+    "anchor": 67,
+    "base": 1.4238912982230731,
+    "field": "SolventB%",
+    "value": 0.1,
+    "x": [
+      "Water.Acetonitrile",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.1,
+      10.1,
+      190.0
+    ],
+    "delta": 0.05,
+    "status": "supported",
+    "option": "A",
+    "direction": "down",
+    "evidence": [
+      67,
+      65,
+      66,
+      69
+    ],
+    "confidence": 0.85,
+    "region": [
+      0.05,
+      0.15
+    ],
+    "change": -0.11457197920000972,
+    "observed_step": 65,
+    "observation": 74
+  },
+  {
+    "id": "H11",
+    "step": 66,
+    "expires": 75,
+    "anchor": 73,
+    "base": 1.4364469580896102,
+    "field": "Residence Time",
+    "value": 9.0,
+    "x": [
+      "Water.Acetonitrile",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.0,
+      9.0,
+      190.08
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "B",
+    "direction": "down",
+    "evidence": [
+      73,
+      70,
+      74
+    ],
+    "confidence": 0.8,
+    "region": [
+      8.0,
+      10.0
+    ],
+    "change": -0.02322022688263492,
+    "observed_step": 70,
+    "observation": 79
+  },
+  {
+    "id": "H12",
+    "step": 71,
+    "expires": 80,
+    "anchor": 73,
+    "base": 1.4364469580896102,
+    "field": "Residence Time",
+    "value": 11.0,
+    "x": [
+      "Water.Acetonitrile",
+      "2-Methyltetrahydrofuran [2-MeTHF]",
+      0.0,
+      11.0,
+      190.08
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "C",
+    "direction": "up",
+    "evidence": [
+      73,
+      75,
+      76,
+      77,
+      78,
+      79
+    ],
+    "confidence": 0.85,
+    "region": [
+      10,
+      12
+    ],
+    "change": -0.01868671870303995,
+    "observed_step": 75,
+    "observation": 84
+  },
+  {
+    "id": "H13",
+    "step": 76,
+    "expires": 85,
+    "anchor": 80,
+    "base": 2.107114671391658,
+    "field": "Residence Time",
+    "value": 11.0,
+    "x": [
+      "Water.Acetonitrile",
+      "Acetonitrile",
+      0.0,
+      11.0,
+      190.1
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "C",
+    "direction": "up",
+    "evidence": [
+      80,
+      84
+    ],
+    "confidence": 0.75,
+    "region": [
+      10,
+      12
+    ],
+    "change": 0.0033346004860055345,
+    "observed_step": 80,
+    "observation": 89
+  },
+  {
+    "id": "H14",
+    "step": 81,
+    "expires": 90,
+    "anchor": 86,
+    "base": 2.1128637304372897,
+    "field": "Residence Time",
+    "value": 8.0,
+    "x": [
+      "Water.Acetonitrile",
+      "Acetonitrile",
+      0.0,
+      8.0,
+      190.11
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "B",
+    "direction": "down",
+    "evidence": [
+      86,
+      85,
+      87,
+      88,
+      89
+    ],
+    "confidence": 0.8,
+    "region": [
+      7.0,
+      9.0
+    ],
+    "change": -0.02440754530920053,
+    "observed_step": 85,
+    "observation": 94
+  },
+  {
+    "id": "H15",
+    "step": 86,
+    "expires": 95,
+    "anchor": 86,
+    "base": 2.1128637304372897,
+    "field": "Residence Time",
+    "value": 11.0,
+    "x": [
+      "Water.Acetonitrile",
+      "Acetonitrile",
+      0.0,
+      11.0,
+      190.11
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "C",
+    "direction": "up",
+    "evidence": [
+      86,
+      90,
+      92,
+      93,
+      94
+    ],
+    "confidence": 0.75,
+    "region": [
+      10,
+      12
+    ],
+    "change": -0.002414458559626187,
+    "observed_step": 90,
+    "observation": 99
+  },
+  {
+    "id": "H16",
+    "step": 91,
+    "expires": 100,
+    "anchor": 98,
+    "base": 2.1329592674067688,
+    "field": "Residence Time",
+    "value": 10.0,
+    "x": [
+      "Water.Acetonitrile",
+      "Acetonitrile",
+      0.0,
+      10.0,
+      191.0
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "B",
+    "direction": "down",
+    "evidence": [
+      98,
+      96,
+      99
+    ],
+    "confidence": 0.8,
+    "region": [
+      9.0,
+      11.0
+    ],
+    "change": -0.0033346004860055345,
+    "observed_step": 95,
+    "observation": 104
+  },
+  {
+    "id": "H17",
+    "step": 96,
+    "expires": 105,
+    "anchor": 102,
+    "base": 2.133775497577919,
+    "field": "Residence Time",
+    "value": 10.11,
+    "x": [
+      "Water.Acetonitrile",
+      "Acetonitrile",
+      0.0,
+      10.11,
+      191.0
+    ],
+    "delta": 0.05,
+    "status": "inconclusive",
+    "option": "B",
+    "direction": "down",
+    "evidence": [
+      102,
+      104
+    ],
+    "confidence": 0.75,
+    "region": [
+      10.0,
+      10.2
+    ],
+    "change": 0.00014490302079117612,
+    "observed_step": 100,
+    "observation": 109
+  }
+]
